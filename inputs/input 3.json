@@ -1,0 +1,65 @@
+{
+  "experiment_name": "baseline",
+  "seed": 42,
+  "paths": {
+    "relative_to": "project_root",
+    "dataset": "inputs/input 1.csv",
+    "results": "inputs/input 4.csv"
+  },
+  "dataset": {
+    "target_column": "target",
+    "n_rows": 1000,
+    "n_features": 20,
+    "feature_prefix": "feature_",
+    "sha256": "d68bd9887b9b012796b50755501f530298b1b9ebd4539d713cffdf43cd6205a5",
+    "generation": {
+      "method": "sklearn.datasets.make_classification",
+      "params": {
+        "n_samples": 1000,
+        "n_features": 20,
+        "n_informative": 10,
+        "n_redundant": 5,
+        "n_repeated": 0,
+        "n_classes": 2,
+        "n_clusters_per_class": 2,
+        "weights": [0.7, 0.3],
+        "flip_y": 0.05,
+        "shuffle": true
+      }
+    }
+  },
+  "split": {
+    "test_size": 0.2,
+    "stratify": true
+  },
+  "cross_validation": {
+    "n_splits": 5,
+    "shuffle": true
+  },
+  "compute": {
+    "n_jobs": 1
+  },
+  "models": {
+    "logistic_regression": {
+      "display_name": "Logistic Regression",
+      "estimator": "LogisticRegression",
+      "scale_features": true,
+      "params": {
+        "C": 1.0,
+        "solver": "lbfgs",
+        "max_iter": 1000
+      }
+    },
+    "decision_tree": {
+      "display_name": "Decision Tree",
+      "estimator": "DecisionTreeClassifier",
+      "scale_features": false,
+      "params": {
+        "max_depth": 5
+      }
+    }
+  },
+  "evaluation": {
+    "metrics": ["accuracy", "precision", "recall", "f1", "roc_auc"]
+  }
+}
