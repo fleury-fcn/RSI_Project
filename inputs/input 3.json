@@ -1,19 +1,27 @@
 {
-  "experiment_name": "baseline",
-  "seed": 42,
-  "paths": {
-    "relative_to": "project_root",
-    "dataset": "inputs/input 1.csv",
-    "results": "inputs/input 4.csv"
+  "schema_version": "1.0",
+  "experiment": {
+    "experiment_id": "BASELINE-001",
+    "name": "Static baseline for the recursive ML optimisation framework",
+    "description": "Fixed configuration, no tuning, no error analysis, no experiment history. Cross-validated metrics on the training partition only; the held-out test partition is created but reserved for final validation in the recorded task.",
+    "random_seed": 42
   },
   "dataset": {
+    "path": "input 1.csv",
+    "path_note": "Relative paths are resolved against the folder that contains this configuration file.",
     "target_column": "target",
-    "n_rows": 1000,
-    "n_features": 20,
-    "feature_prefix": "feature_",
-    "sha256": "d68bd9887b9b012796b50755501f530298b1b9ebd4539d713cffdf43cd6205a5",
+    "positive_label": 1,
+    "expected_rows": 1000,
+    "expected_feature_columns": 20,
+    "sha256": "44ad7fb950d8b162196eb8e558b1a0bb120789cc8257766d652af763e64004b0",
     "generation": {
-      "method": "sklearn.datasets.make_classification",
+      "generator": "sklearn.datasets.make_classification",
+      "versions_used": {
+        "python": "3.13.18",
+        "scikit-learn": "1.9.1",
+        "numpy": "2.5.3",
+        "pandas": "3.0.5"
+      },
       "params": {
         "n_samples": 1000,
         "n_features": 20,
@@ -24,24 +32,46 @@
         "n_clusters_per_class": 2,
         "weights": [0.7, 0.3],
         "flip_y": 0.05,
-        "shuffle": true
-      }
+        "class_sep": 1.0,
+        "hypercube": true,
+        "shift": 0.0,
+        "scale": null,
+        "shuffle": true,
+        "random_state": 42
+      },
+      "feature_name_pattern": "feature_{:02d}",
+      "float_format": "%.6f",
+      "notes": [
+        "The 5 columns that are neither informative nor redundant are pure noise. shuffle=true permutes rows and columns, so column names do not reveal feature roles.",
+        "The 5 redundant features are linear combinations of the informative ones, exact up to the 6-decimal rounding of the file: the 5 smallest singular values of the standardised feature matrix are below 1e-6 (numerical rank 15 of 20).",
+        "scale=null multiplies each feature by a random factor in [1, 100], so features are on heterogeneous scales.",
+        "flip_y=0.05 assigns a random class to about 5% of samples; about half of them keep their original label, so roughly 2.5% of labels actually change.",
+        "weights=[0.7, 0.3] is the class balance before label noise; after flip_y the expected positive share is 0.3 x 0.95 + 0.05 x 0.5 = 0.31.",
+        "Fully synthetic: no personal, confidential or third-party data, so no dataset licence applies."
+      ]
     }
   },
   "split": {
     "test_size": 0.2,
-    "stratify": true
+    "stratify": true,
+    "shuffle": true
   },
   "cross_validation": {
+    "strategy": "StratifiedKFold",
     "n_splits": 5,
     "shuffle": true
   },
-  "compute": {
-    "n_jobs": 1
-  },
-  "models": {
-    "logistic_regression": {
-      "display_name": "Logistic Regression",
+  "models": [
+    {
+      "name": "majority_class_reference",
+      "estimator": "DummyClassifier",
+      "scale_features": false,
+      "params": {
+        "strategy": "prior"
+      }
+    },
+    {
+      "name": "logistic_regression",
       "estimator": "LogisticRegression",
       "scale_features": true,
       "params": {
@@ -50,16 +80,25 @@
         "max_iter": 1000
       }
     },
-    "decision_tree": {
-      "display_name": "Decision Tree",
+    {
+      "name": "decision_tree",
       "estimator": "DecisionTreeClassifier",
       "scale_features": false,
       "params": {
-        "max_depth": 5
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1
       }
     }
+  ],
+  "metrics": ["accuracy", "precision", "recall", "f1", "roc_auc"],
+  "results": {
+    "path": "input 4.csv",
+    "float_decimals": 6
   },
-  "evaluation": {
-    "metrics": ["accuracy", "precision", "recall", "f1", "roc_auc"]
+  "resources": {
+    "device": "cpu",
+    "n_jobs": 1,
+    "max_total_runtime_seconds": 300
   }
 }
