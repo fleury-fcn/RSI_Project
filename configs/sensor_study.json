@@ -41,5 +41,21 @@
     "n_reserved_test_devices": 100,
     "note": "Split by device, never by row. The reserved devices are read only through device_data.load_reserved_test(..., acknowledge_final_evaluation=True), once, for the final evaluation."
   },
+  "experiment": {
+    "note": "Run parameters prepared before the recording. Values are defaults to be justified (or changed) during the study; nothing has been run with them.",
+    "metric": "f1",
+    "cv_folds": 5,
+    "cv_seed": 42,
+    "candidate_pool_size": 60,
+    "candidate_pool_seed": 7,
+    "search_strategy": "conventional_surrogate_search",
+    "budget_evaluations": 20,
+    "search_seed": 0,
+    "acceptance_margin_se_multiplier": 1.0,
+    "n_bootstrap": 2000,
+    "bootstrap_seed": 11,
+    "confidence_level": 0.95,
+    "n_jobs": -1
+  },
   "outputs_dir": "../outputs/sensor_study"
 }
