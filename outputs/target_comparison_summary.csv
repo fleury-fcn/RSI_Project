@@ -1,0 +1,4 @@
+strategy,anytime_regret,anytime_regret_std,final_regret,final_best_f1,hit_pool_optimum,compute_fit_time_s
+random_search,0.045137,0.021673,0.021604,0.863176,0.033333,63.634944
+conventional_surrogate_search,0.041444,0.019988,0.013792,0.870988,0.0,147.827197
+self_improved,0.026232,0.014568,0.008156,0.876624,0.066667,161.777216

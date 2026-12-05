@@ -233,6 +233,4 @@ def test_run_writes_only_the_results_file(baseline, tmp_path):
     before = {p for p in ROOT.rglob("*") if "__pycache__" not in p.parts and ".pytest_cache" not in p.parts}
     baseline.run(CONFIG, results_override=tmp_path / "only.csv")
     after = {p for p in ROOT.rglob("*") if "__pycache__" not in p.parts and ".pytest_cache" not in p.parts}
-    assert after == before
-    outputs = ROOT / "outputs"
-    assert not outputs.exists() or not any(outputs.iterdir())
+    assert after == before  # outputs/ may hold RSI-001 results (main.py); the baseline adds nothing to it

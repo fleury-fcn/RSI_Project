@@ -1,0 +1,28 @@
+{
+  "experiment_id": "RSI-001",
+  "quick": false,
+  "runtime_s": 163.9690989159999,
+  "python_version": "3.15.2",
+  "sklearn_version": "1.9.1",
+  "numpy_version": "2.5.5",
+  "pandas_version": "3.1.1",
+  "platform": "Darwin 25.6.0 x86_64",
+  "timestamp_utc": "2026-12-05T11:19:09Z",
+  "framework_config_sha256": "964c828cbe1513534dc66db53f4b5a492dd63938dcff2dcf84f3b651e045c274",
+  "dataset_sha256": "44ad7fb950d8b162196eb8e558b1a0bb120789cc8257766d652af763e64004b0",
+  "test_indices_sha256": "11e564a0a9951e8f196daca5fdf54daf8b22047e02bb7cc5021136674f8fdbb5",
+  "source_sha256": {
+    "main.py": "636c1609ebe5ec26622f0eee9926d30c05caca18f9c4c2a194f7d469175f958c",
+    "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/data_processing.py": "9a31ca31bbcbc71aeff77c07395be0d64122aeb9c12fa1155a751c7f3d932369",
+    "src/error_analysis.py": "7f0c0b56a1080d0c4993d1bd731367c6b84f4979900ee3674885f33fbd14d7e0",
+    "src/experiment_tracking.py": "df4187e811ae1173442f8eb64ee6c661a1b1e353aa4379e94a205b707df5c6fc",
+    "src/model_evaluation.py": "5bf3616121e44652a941e40da81e11934514d5d1dbf7160c16a09826ca9a5535",
+    "src/model_training.py": "afd119d1cbc08815ee26990056f3cce66c047cad8b5c7dc2a9f41d64d96da3d1",
+    "src/optimization.py": "37ecde8cecb5a588dee7fd1dce8d7daced2ec3737c56303c6d1a123d8b3e081c",
+    "src/report_generation.py": "384133adcc3a57fbc856e4da0b439b8be906b6cb8e57847f333ee961d4dc5b6a",
+    "src/strategy_improvement.py": "a4990d4ea3be9738c1314f739d1c4fc6f1c601abbe91e35d963de0e3fc0c1fa1",
+    "src/visualization.py": "923dd746813474acada2c95a1788c912aa510807067d9e67e97761871134c6d0"
+  },
+  "history_rows": 26780
+}

@@ -1,0 +1,1163 @@
+{
+  "generations": [
+    {
+      "generation": 0,
+      "champion_before": "random_search",
+      "champion_before_anytime_regret": 0.035159390676459644,
+      "candidates": [],
+      "champion_after": "random_search",
+      "champion_after_params": {
+        "name": "random_search",
+        "kind": "random",
+        "family_weights": {
+          "logistic_regression": 0.16666666666666666,
+          "decision_tree": 0.16666666666666666,
+          "random_forest": 0.16666666666666666,
+          "hist_gradient_boosting": 0.16666666666666666,
+          "knn": 0.16666666666666666,
+          "svm_rbf": 0.16666666666666666
+        },
+        "n_init": 5,
+        "epsilon": 0.1,
+        "kappa": 1.0,
+        "length_scale": 0.5,
+        "candidate_sample": 60
+      },
+      "champion_after_description": "random search",
+      "meta_validation_anytime_regret": 0.06278726557631435,
+      "meta_validation_final_regret": 0.03225885110333442,
+      "history_size": 960
+    },
+    {
+      "generation": 1,
+      "champion_before": "random_search",
+      "champion_before_anytime_regret": 0.030639154257831216,
+      "candidates": [
+        {
+          "name": "gen1_cand0",
+          "anytime_regret": 0.018951820296777788,
+          "final_regret": 0.008452224177831766,
+          "params": {
+            "name": "gen1_cand0",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.033122,
+              "decision_tree": 0.032701,
+              "random_forest": 0.278527,
+              "hist_gradient_boosting": 0.247667,
+              "knn": 0.08218,
+              "svm_rbf": 0.325803
+            },
+            "n_init": 5,
+            "epsilon": 0.1,
+            "kappa": 1.0,
+            "length_scale": 0.5,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand1",
+          "anytime_regret": 0.020049081889808328,
+          "final_regret": 0.007885134314575331,
+          "params": {
+            "name": "gen1_cand1",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.036346,
+              "decision_tree": 0.035624,
+              "random_forest": 0.273085,
+              "hist_gradient_boosting": 0.24767,
+              "knn": 0.096246,
+              "svm_rbf": 0.311029
+            },
+            "n_init": 6,
+            "epsilon": 0.16871576299289562,
+            "kappa": 0.31017422811834505,
+            "length_scale": 0.29700123459431177,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand2",
+          "anytime_regret": 0.01927011974167764,
+          "final_regret": 0.008295696302472386,
+          "params": {
+            "name": "gen1_cand2",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.034277,
+              "decision_tree": 0.03374,
+              "random_forest": 0.276424,
+              "hist_gradient_boosting": 0.247948,
+              "knn": 0.088059,
+              "svm_rbf": 0.319553
+            },
+            "n_init": 5,
+            "epsilon": 0.06040377556014431,
+            "kappa": 0.5993998606727386,
+            "length_scale": 0.7107830775367616,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand3",
+          "anytime_regret": 0.020680679529217868,
+          "final_regret": 0.006596233441035586,
+          "params": {
+            "name": "gen1_cand3",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.044911,
+              "decision_tree": 0.043615,
+              "random_forest": 0.26201,
+              "hist_gradient_boosting": 0.243501,
+              "knn": 0.117182,
+              "svm_rbf": 0.288781
+            },
+            "n_init": 6,
+            "epsilon": 0.19327243544610398,
+            "kappa": 0.5971568452519462,
+            "length_scale": 0.5794668241547651,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand4",
+          "anytime_regret": 0.018956833722019204,
+          "final_regret": 0.007829961533702681,
+          "params": {
+            "name": "gen1_cand4",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030106,
+              "decision_tree": 0.030082,
+              "random_forest": 0.284977,
+              "hist_gradient_boosting": 0.231437,
+              "knn": 0.045902,
+              "svm_rbf": 0.377495
+            },
+            "n_init": 6,
+            "epsilon": 0.17729606681341373,
+            "kappa": 0.8950126576987182,
+            "length_scale": 0.38078552139994487,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand5",
+          "anytime_regret": 0.02123510440472216,
+          "final_regret": 0.009046658276440333,
+          "params": {
+            "name": "gen1_cand5",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.056839,
+              "decision_tree": 0.055034,
+              "random_forest": 0.249583,
+              "hist_gradient_boosting": 0.236038,
+              "knn": 0.133771,
+              "svm_rbf": 0.268735
+            },
+            "n_init": 5,
+            "epsilon": 0.059015399577918196,
+            "kappa": 1.37628179487634,
+            "length_scale": 0.5787008770714576,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand6",
+          "anytime_regret": 0.020844420213208426,
+          "final_regret": 0.008456645416400793,
+          "params": {
+            "name": "gen1_cand6",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.037903,
+              "decision_tree": 0.037057,
+              "random_forest": 0.270815,
+              "hist_gradient_boosting": 0.247137,
+              "knn": 0.101206,
+              "svm_rbf": 0.305882
+            },
+            "n_init": 7,
+            "epsilon": 0.14418338628725913,
+            "kappa": 0.7836059421247873,
+            "length_scale": 0.4073655773768797,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen1_cand7",
+          "anytime_regret": 0.01719984886829975,
+          "final_regret": 0.0066782771608517215,
+          "params": {
+            "name": "gen1_cand7",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030204,
+              "decision_tree": 0.030161,
+              "random_forest": 0.285146,
+              "hist_gradient_boosting": 0.235571,
+              "knn": 0.050055,
+              "svm_rbf": 0.368864
+            },
+            "n_init": 3,
+            "epsilon": 0.17466724902663772,
+            "kappa": 0.6040526679975187,
+            "length_scale": 0.3595364677264821,
+            "candidate_sample": 60
+          }
+        }
+      ],
+      "best_candidate": "gen1_cand7",
+      "best_candidate_anytime_regret": 0.01719984886829975,
+      "accepted": true,
+      "champion_after": "gen1_cand7",
+      "champion_after_params": {
+        "name": "gen1_cand7",
+        "kind": "guided",
+        "family_weights": {
+          "logistic_regression": 0.030204,
+          "decision_tree": 0.030161,
+          "random_forest": 0.285146,
+          "hist_gradient_boosting": 0.235571,
+          "knn": 0.050055,
+          "svm_rbf": 0.368864
+        },
+        "n_init": 3,
+        "epsilon": 0.17466724902663772,
+        "kappa": 0.6040526679975187,
+        "length_scale": 0.3595364677264821,
+        "candidate_sample": 60
+      },
+      "champion_after_description": "n_init=3, eps=0.17, kappa=0.60, ls=0.36, top families: svm_rbf 0.37, random_forest 0.29, hist_gradient_boosting 0.24",
+      "meta_validation_anytime_regret": 0.04118340156549812,
+      "meta_validation_final_regret": 0.017501819055012992,
+      "history_size": 5760
+    },
+    {
+      "generation": 2,
+      "champion_before": "gen1_cand7",
+      "champion_before_anytime_regret": 0.01976652219124718,
+      "candidates": [
+        {
+          "name": "gen2_cand0",
+          "anytime_regret": 0.01861750641713226,
+          "final_regret": 0.0058827663690725574,
+          "params": {
+            "name": "gen2_cand0",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.033057,
+              "decision_tree": 0.03274,
+              "random_forest": 0.288613,
+              "hist_gradient_boosting": 0.241102,
+              "knn": 0.088239,
+              "svm_rbf": 0.316248
+            },
+            "n_init": 3,
+            "epsilon": 0.17466724902663772,
+            "kappa": 0.6040526679975187,
+            "length_scale": 0.3595364677264821,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand1",
+          "anytime_regret": 0.020155190441373073,
+          "final_regret": 0.006937471286701663,
+          "params": {
+            "name": "gen2_cand1",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.041954,
+              "decision_tree": 0.041099,
+              "random_forest": 0.270962,
+              "hist_gradient_boosting": 0.24003,
+              "knn": 0.117853,
+              "svm_rbf": 0.288102
+            },
+            "n_init": 3,
+            "epsilon": 0.2927869654478436,
+            "kappa": 0.29914975193028165,
+            "length_scale": 0.44678492176988444,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand2",
+          "anytime_regret": 0.019921187345916632,
+          "final_regret": 0.00931056658624145,
+          "params": {
+            "name": "gen2_cand2",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030364,
+              "decision_tree": 0.030309,
+              "random_forest": 0.302144,
+              "hist_gradient_boosting": 0.231082,
+              "knn": 0.059486,
+              "svm_rbf": 0.346614
+            },
+            "n_init": 3,
+            "epsilon": 0.17463389142579322,
+            "kappa": 1.0189405189875536,
+            "length_scale": 0.39317461715734564,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand3",
+          "anytime_regret": 0.02107785085472472,
+          "final_regret": 0.008897067392188332,
+          "params": {
+            "name": "gen2_cand3",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.04253,
+              "decision_tree": 0.041649,
+              "random_forest": 0.270111,
+              "hist_gradient_boosting": 0.239774,
+              "knn": 0.119044,
+              "svm_rbf": 0.286893
+            },
+            "n_init": 5,
+            "epsilon": 0.19911056704824098,
+            "kappa": 0.882213710056409,
+            "length_scale": 0.2007285071244709,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand4",
+          "anytime_regret": 0.020276224583490304,
+          "final_regret": 0.007423956825694707,
+          "params": {
+            "name": "gen2_cand4",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.031229,
+              "decision_tree": 0.031076,
+              "random_forest": 0.295728,
+              "hist_gradient_boosting": 0.237798,
+              "knn": 0.073663,
+              "svm_rbf": 0.330505
+            },
+            "n_init": 3,
+            "epsilon": 0.09743930181824323,
+            "kappa": 1.48122715139404,
+            "length_scale": 0.2542919880080904,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand5",
+          "anytime_regret": 0.022290794868473966,
+          "final_regret": 0.010031690582128,
+          "params": {
+            "name": "gen2_cand5",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.049311,
+              "decision_tree": 0.048164,
+              "random_forest": 0.261143,
+              "hist_gradient_boosting": 0.236333,
+              "knn": 0.1304,
+              "svm_rbf": 0.274649
+            },
+            "n_init": 3,
+            "epsilon": 0.07953475538980476,
+            "kappa": 0.6660156920288,
+            "length_scale": 0.45454846640613317,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand6",
+          "anytime_regret": 0.01973480569344294,
+          "final_regret": 0.008507575768107845,
+          "params": {
+            "name": "gen2_cand6",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.043207,
+              "decision_tree": 0.042295,
+              "random_forest": 0.269134,
+              "hist_gradient_boosting": 0.239462,
+              "knn": 0.120386,
+              "svm_rbf": 0.285515
+            },
+            "n_init": 4,
+            "epsilon": 0.13789390962716722,
+            "kappa": 1.0107490024286834,
+            "length_scale": 0.3330504174231042,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen2_cand7",
+          "anytime_regret": 0.02419668402586501,
+          "final_regret": 0.0089852133862241,
+          "params": {
+            "name": "gen2_cand7",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.03002,
+              "decision_tree": 0.030016,
+              "random_forest": 0.309772,
+              "hist_gradient_boosting": 0.210832,
+              "knn": 0.041347,
+              "svm_rbf": 0.378013
+            },
+            "n_init": 2,
+            "epsilon": 0.06199000954486558,
+            "kappa": 0.81399794321535,
+            "length_scale": 0.3806140640813832,
+            "candidate_sample": 60
+          }
+        }
+      ],
+      "best_candidate": "gen2_cand0",
+      "best_candidate_anytime_regret": 0.01861750641713226,
+      "accepted": true,
+      "champion_after": "gen2_cand0",
+      "champion_after_params": {
+        "name": "gen2_cand0",
+        "kind": "guided",
+        "family_weights": {
+          "logistic_regression": 0.033057,
+          "decision_tree": 0.03274,
+          "random_forest": 0.288613,
+          "hist_gradient_boosting": 0.241102,
+          "knn": 0.088239,
+          "svm_rbf": 0.316248
+        },
+        "n_init": 3,
+        "epsilon": 0.17466724902663772,
+        "kappa": 0.6040526679975187,
+        "length_scale": 0.3595364677264821,
+        "candidate_sample": 60
+      },
+      "champion_after_description": "n_init=3, eps=0.17, kappa=0.60, ls=0.36, top families: svm_rbf 0.32, random_forest 0.29, hist_gradient_boosting 0.24",
+      "meta_validation_anytime_regret": 0.04518903386720805,
+      "meta_validation_final_regret": 0.020323042910223053,
+      "history_size": 10560
+    },
+    {
+      "generation": 3,
+      "champion_before": "gen2_cand0",
+      "champion_before_anytime_regret": 0.028549094529881136,
+      "candidates": [
+        {
+          "name": "gen3_cand0",
+          "anytime_regret": 0.028716156712168484,
+          "final_regret": 0.007562001690093638,
+          "params": {
+            "name": "gen3_cand0",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.032998,
+              "decision_tree": 0.032793,
+              "random_forest": 0.288792,
+              "hist_gradient_boosting": 0.24101,
+              "knn": 0.087799,
+              "svm_rbf": 0.316607
+            },
+            "n_init": 3,
+            "epsilon": 0.17466724902663772,
+            "kappa": 0.6040526679975187,
+            "length_scale": 0.3595364677264821,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand1",
+          "anytime_regret": 0.029122093727404364,
+          "final_regret": 0.009266623810672689,
+          "params": {
+            "name": "gen3_cand1",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.042609,
+              "decision_tree": 0.042032,
+              "random_forest": 0.26993,
+              "hist_gradient_boosting": 0.239655,
+              "knn": 0.1191,
+              "svm_rbf": 0.286674
+            },
+            "n_init": 2,
+            "epsilon": 0.20195698260686798,
+            "kappa": 0.5017256563308494,
+            "length_scale": 0.43161142623671545,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand2",
+          "anytime_regret": 0.027678115806576264,
+          "final_regret": 0.006708076654960056,
+          "params": {
+            "name": "gen3_cand2",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030359,
+              "decision_tree": 0.030323,
+              "random_forest": 0.30223,
+              "hist_gradient_boosting": 0.230939,
+              "knn": 0.059273,
+              "svm_rbf": 0.346876
+            },
+            "n_init": 3,
+            "epsilon": 0.11588080547395559,
+            "kappa": 0.29475886209666124,
+            "length_scale": 0.4368564294814717,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand3",
+          "anytime_regret": 0.02698652993342603,
+          "final_regret": 0.009180679546960635,
+          "params": {
+            "name": "gen3_cand3",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.03073,
+              "decision_tree": 0.030665,
+              "random_forest": 0.298835,
+              "hist_gradient_boosting": 0.235117,
+              "knn": 0.06687,
+              "svm_rbf": 0.337783
+            },
+            "n_init": 5,
+            "epsilon": 0.24484733172786877,
+            "kappa": 0.9004480368611574,
+            "length_scale": 0.3456481735731685,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand4",
+          "anytime_regret": 0.027330495521518876,
+          "final_regret": 0.007422840848640556,
+          "params": {
+            "name": "gen3_cand4",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030855,
+              "decision_tree": 0.030781,
+              "random_forest": 0.297958,
+              "hist_gradient_boosting": 0.235962,
+              "knn": 0.068797,
+              "svm_rbf": 0.335648
+            },
+            "n_init": 3,
+            "epsilon": 0.1582181631174388,
+            "kappa": 0.25350762699673446,
+            "length_scale": 0.2118197690715073,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand5",
+          "anytime_regret": 0.03270112113427708,
+          "final_regret": 0.01138499178393241,
+          "params": {
+            "name": "gen3_cand5",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030083,
+              "decision_tree": 0.030073,
+              "random_forest": 0.307038,
+              "hist_gradient_boosting": 0.221108,
+              "knn": 0.048124,
+              "svm_rbf": 0.363574
+            },
+            "n_init": 2,
+            "epsilon": 0.08740516314296823,
+            "kappa": 1.3171141489848923,
+            "length_scale": 0.3117838077414439,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand6",
+          "anytime_regret": 0.026711470695399257,
+          "final_regret": 0.006595431586551796,
+          "params": {
+            "name": "gen3_cand6",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.043605,
+              "decision_tree": 0.042999,
+              "random_forest": 0.268499,
+              "hist_gradient_boosting": 0.239188,
+              "knn": 0.121044,
+              "svm_rbf": 0.284665
+            },
+            "n_init": 5,
+            "epsilon": 0.0860889891448507,
+            "kappa": 0.34160262962774285,
+            "length_scale": 0.31394015600888325,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen3_cand7",
+          "anytime_regret": 0.027675074635042412,
+          "final_regret": 0.009574484680922224,
+          "params": {
+            "name": "gen3_cand7",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.045932,
+              "decision_tree": 0.045264,
+              "random_forest": 0.265325,
+              "hist_gradient_boosting": 0.238029,
+              "knn": 0.125158,
+              "svm_rbf": 0.280292
+            },
+            "n_init": 4,
+            "epsilon": 0.2314326266132698,
+            "kappa": 0.4229150871877512,
+            "length_scale": 0.20162155908601026,
+            "candidate_sample": 60
+          }
+        }
+      ],
+      "best_candidate": "gen3_cand6",
+      "best_candidate_anytime_regret": 0.026711470695399257,
+      "accepted": true,
+      "champion_after": "gen3_cand6",
+      "champion_after_params": {
+        "name": "gen3_cand6",
+        "kind": "guided",
+        "family_weights": {
+          "logistic_regression": 0.043605,
+          "decision_tree": 0.042999,
+          "random_forest": 0.268499,
+          "hist_gradient_boosting": 0.239188,
+          "knn": 0.121044,
+          "svm_rbf": 0.284665
+        },
+        "n_init": 5,
+        "epsilon": 0.0860889891448507,
+        "kappa": 0.34160262962774285,
+        "length_scale": 0.31394015600888325,
+        "candidate_sample": 60
+      },
+      "champion_after_description": "n_init=5, eps=0.09, kappa=0.34, ls=0.31, top families: svm_rbf 0.28, random_forest 0.27, hist_gradient_boosting 0.24",
+      "meta_validation_anytime_regret": 0.04927358911017127,
+      "meta_validation_final_regret": 0.023556233347694955,
+      "history_size": 15360
+    },
+    {
+      "generation": 4,
+      "champion_before": "gen3_cand6",
+      "champion_before_anytime_regret": 0.022898313390529917,
+      "candidates": [
+        {
+          "name": "gen4_cand0",
+          "anytime_regret": 0.02547396386602185,
+          "final_regret": 0.0065204684374896476,
+          "params": {
+            "name": "gen4_cand0",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.032975,
+              "decision_tree": 0.032815,
+              "random_forest": 0.28885,
+              "hist_gradient_boosting": 0.24098,
+              "knn": 0.087657,
+              "svm_rbf": 0.316724
+            },
+            "n_init": 5,
+            "epsilon": 0.0860889891448507,
+            "kappa": 0.34160262962774285,
+            "length_scale": 0.31394015600888325,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand1",
+          "anytime_regret": 0.023942935398290444,
+          "final_regret": 0.005166634431513116,
+          "params": {
+            "name": "gen4_cand1",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.03357,
+              "decision_tree": 0.033386,
+              "random_forest": 0.287095,
+              "hist_gradient_boosting": 0.241373,
+              "knn": 0.091027,
+              "svm_rbf": 0.31355
+            },
+            "n_init": 4,
+            "epsilon": 0.05858323943486625,
+            "kappa": 0.34611097034325256,
+            "length_scale": 0.595805301472634,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand2",
+          "anytime_regret": 0.022627202542696564,
+          "final_regret": 0.005565559154430221,
+          "params": {
+            "name": "gen4_cand2",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.031524,
+              "decision_tree": 0.031429,
+              "random_forest": 0.294273,
+              "hist_gradient_boosting": 0.238704,
+              "knn": 0.07668,
+              "svm_rbf": 0.327391
+            },
+            "n_init": 6,
+            "epsilon": 0.06836242063485289,
+            "kappa": 0.7721360036213345,
+            "length_scale": 0.4384504822627927,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand3",
+          "anytime_regret": 0.024666281946416305,
+          "final_regret": 0.008488683454275114,
+          "params": {
+            "name": "gen4_cand3",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.036786,
+              "decision_tree": 0.036489,
+              "random_forest": 0.279651,
+              "hist_gradient_boosting": 0.241662,
+              "knn": 0.104276,
+              "svm_rbf": 0.301136
+            },
+            "n_init": 3,
+            "epsilon": 0.21239212059315288,
+            "kappa": 0.23271097669465393,
+            "length_scale": 0.21671258991647402,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand4",
+          "anytime_regret": 0.024297380074172665,
+          "final_regret": 0.006116873751829589,
+          "params": {
+            "name": "gen4_cand4",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030947,
+              "decision_tree": 0.030883,
+              "random_forest": 0.297358,
+              "hist_gradient_boosting": 0.236484,
+              "knn": 0.07009,
+              "svm_rbf": 0.334237
+            },
+            "n_init": 5,
+            "epsilon": 0.09739219720748432,
+            "kappa": 0.14133944141043733,
+            "length_scale": 0.2091330702885171,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand5",
+          "anytime_regret": 0.0245608855515197,
+          "final_regret": 0.008008173883980152,
+          "params": {
+            "name": "gen4_cand5",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.0362,
+              "decision_tree": 0.035922,
+              "random_forest": 0.280836,
+              "hist_gradient_boosting": 0.241744,
+              "knn": 0.102282,
+              "svm_rbf": 0.303017
+            },
+            "n_init": 4,
+            "epsilon": 0.14154503664588164,
+            "kappa": 1.9624827100706463,
+            "length_scale": 0.37054176154171425,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand6",
+          "anytime_regret": 0.026158539224677976,
+          "final_regret": 0.006967701620667695,
+          "params": {
+            "name": "gen4_cand6",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030085,
+              "decision_tree": 0.030077,
+              "random_forest": 0.30698,
+              "hist_gradient_boosting": 0.221269,
+              "knn": 0.04826,
+              "svm_rbf": 0.363329
+            },
+            "n_init": 5,
+            "epsilon": 0.09098385547474198,
+            "kappa": 0.2662494905915046,
+            "length_scale": 0.24576201823910973,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen4_cand7",
+          "anytime_regret": 0.023654936334667864,
+          "final_regret": 0.005233690868489248,
+          "params": {
+            "name": "gen4_cand7",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.032032,
+              "decision_tree": 0.031913,
+              "random_forest": 0.292115,
+              "hist_gradient_boosting": 0.239825,
+              "knn": 0.081145,
+              "svm_rbf": 0.32297
+            },
+            "n_init": 5,
+            "epsilon": 0.18696853895348278,
+            "kappa": 0.3105879945855232,
+            "length_scale": 0.20746048351751625,
+            "candidate_sample": 60
+          }
+        }
+      ],
+      "best_candidate": "gen4_cand2",
+      "best_candidate_anytime_regret": 0.022627202542696564,
+      "accepted": false,
+      "champion_after": "gen3_cand6",
+      "champion_after_params": {
+        "name": "gen3_cand6",
+        "kind": "guided",
+        "family_weights": {
+          "logistic_regression": 0.043605,
+          "decision_tree": 0.042999,
+          "random_forest": 0.268499,
+          "hist_gradient_boosting": 0.239188,
+          "knn": 0.121044,
+          "svm_rbf": 0.284665
+        },
+        "n_init": 5,
+        "epsilon": 0.0860889891448507,
+        "kappa": 0.34160262962774285,
+        "length_scale": 0.31394015600888325,
+        "candidate_sample": 60
+      },
+      "champion_after_description": "n_init=5, eps=0.09, kappa=0.34, ls=0.31, top families: svm_rbf 0.28, random_forest 0.27, hist_gradient_boosting 0.24",
+      "meta_validation_anytime_regret": 0.04927358911017127,
+      "meta_validation_final_regret": 0.023556233347694955,
+      "history_size": 20160
+    },
+    {
+      "generation": 5,
+      "champion_before": "gen3_cand6",
+      "champion_before_anytime_regret": 0.022746085261128462,
+      "candidates": [
+        {
+          "name": "gen5_cand0",
+          "anytime_regret": 0.020351630513706375,
+          "final_regret": 0.008642455810779262,
+          "params": {
+            "name": "gen5_cand0",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.032975,
+              "decision_tree": 0.032815,
+              "random_forest": 0.28885,
+              "hist_gradient_boosting": 0.24098,
+              "knn": 0.087657,
+              "svm_rbf": 0.316724
+            },
+            "n_init": 5,
+            "epsilon": 0.0860889891448507,
+            "kappa": 0.34160262962774285,
+            "length_scale": 0.31394015600888325,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand1",
+          "anytime_regret": 0.02214529684685253,
+          "final_regret": 0.008041495911353566,
+          "params": {
+            "name": "gen5_cand1",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030001,
+              "decision_tree": 0.030001,
+              "random_forest": 0.311704,
+              "hist_gradient_boosting": 0.191149,
+              "knn": 0.03466,
+              "svm_rbf": 0.402485
+            },
+            "n_init": 6,
+            "epsilon": 0.09697495967022751,
+            "kappa": 0.3693751789923868,
+            "length_scale": 0.4651212787953037,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand2",
+          "anytime_regret": 0.020389357126755946,
+          "final_regret": 0.006845474777078961,
+          "params": {
+            "name": "gen5_cand2",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030651,
+              "decision_tree": 0.030604,
+              "random_forest": 0.299442,
+              "hist_gradient_boosting": 0.234474,
+              "knn": 0.065519,
+              "svm_rbf": 0.33931
+            },
+            "n_init": 6,
+            "epsilon": 0.01452902800615374,
+            "kappa": 0.22107732365969182,
+            "length_scale": 0.7355292254657508,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand3",
+          "anytime_regret": 0.019616769044985775,
+          "final_regret": 0.008253259600170912,
+          "params": {
+            "name": "gen5_cand3",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030184,
+              "decision_tree": 0.030168,
+              "random_forest": 0.304741,
+              "hist_gradient_boosting": 0.226585,
+              "knn": 0.053513,
+              "svm_rbf": 0.35481
+            },
+            "n_init": 5,
+            "epsilon": 0.07725413823905802,
+            "kappa": 0.430358567676545,
+            "length_scale": 0.29487372761546765,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand4",
+          "anytime_regret": 0.020462466243293963,
+          "final_regret": 0.00896320415844049,
+          "params": {
+            "name": "gen5_cand4",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.032673,
+              "decision_tree": 0.032526,
+              "random_forest": 0.289817,
+              "hist_gradient_boosting": 0.240699,
+              "knn": 0.08576,
+              "svm_rbf": 0.318525
+            },
+            "n_init": 7,
+            "epsilon": 0.03799641458485598,
+            "kappa": 0.2599938746381068,
+            "length_scale": 0.19228142927116273,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand5",
+          "anytime_regret": 0.02027129453778937,
+          "final_regret": 0.0059197564550558844,
+          "params": {
+            "name": "gen5_cand5",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.030019,
+              "decision_tree": 0.030017,
+              "random_forest": 0.309887,
+              "hist_gradient_boosting": 0.210219,
+              "knn": 0.041039,
+              "svm_rbf": 0.378819
+            },
+            "n_init": 3,
+            "epsilon": 0.24548282599797452,
+            "kappa": 0.31813160971601784,
+            "length_scale": 0.3519653867359207,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand6",
+          "anytime_regret": 0.02341515105742142,
+          "final_regret": 0.008157673511616037,
+          "params": {
+            "name": "gen5_cand6",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.058672,
+              "decision_tree": 0.057956,
+              "random_forest": 0.250483,
+              "hist_gradient_boosting": 0.230822,
+              "knn": 0.14104,
+              "svm_rbf": 0.261027
+            },
+            "n_init": 7,
+            "epsilon": 0.1079001475653232,
+            "kappa": 0.6634286988942669,
+            "length_scale": 0.37267434074358485,
+            "candidate_sample": 60
+          }
+        },
+        {
+          "name": "gen5_cand7",
+          "anytime_regret": 0.021706556823483436,
+          "final_regret": 0.007899903666035829,
+          "params": {
+            "name": "gen5_cand7",
+            "kind": "guided",
+            "family_weights": {
+              "logistic_regression": 0.066036,
+              "decision_tree": 0.065251,
+              "random_forest": 0.243095,
+              "hist_gradient_boosting": 0.226442,
+              "knn": 0.14723,
+              "svm_rbf": 0.251947
+            },
+            "n_init": 4,
+            "epsilon": 0.025751527915018165,
+            "kappa": 0.9198447623202338,
+            "length_scale": 0.6255734005963218,
+            "candidate_sample": 60
+          }
+        }
+      ],
+      "best_candidate": "gen5_cand3",
+      "best_candidate_anytime_regret": 0.019616769044985775,
+      "accepted": true,
+      "champion_after": "gen5_cand3",
+      "champion_after_params": {
+        "name": "gen5_cand3",
+        "kind": "guided",
+        "family_weights": {
+          "logistic_regression": 0.030184,
+          "decision_tree": 0.030168,
+          "random_forest": 0.304741,
+          "hist_gradient_boosting": 0.226585,
+          "knn": 0.053513,
+          "svm_rbf": 0.35481
+        },
+        "n_init": 5,
+        "epsilon": 0.07725413823905802,
+        "kappa": 0.430358567676545,
+        "length_scale": 0.29487372761546765,
+        "candidate_sample": 60
+      },
+      "champion_after_description": "n_init=5, eps=0.08, kappa=0.43, ls=0.29, top families: svm_rbf 0.35, random_forest 0.30, hist_gradient_boosting 0.23",
+      "meta_validation_anytime_regret": 0.04470368455928425,
+      "meta_validation_final_regret": 0.02065496877798935,
+      "history_size": 24960
+    }
+  ],
+  "final_strategy": {
+    "name": "gen5_cand3",
+    "kind": "guided",
+    "family_weights": {
+      "logistic_regression": 0.030184,
+      "decision_tree": 0.030168,
+      "random_forest": 0.304741,
+      "hist_gradient_boosting": 0.226585,
+      "knn": 0.053513,
+      "svm_rbf": 0.35481
+    },
+    "n_init": 5,
+    "epsilon": 0.07725413823905802,
+    "kappa": 0.430358567676545,
+    "length_scale": 0.29487372761546765,
+    "candidate_sample": 60
+  },
+  "significance": [
+    {
+      "reference": "random_search",
+      "metric": "anytime_regret",
+      "mean_difference": -0.01890517406074444,
+      "wins": 22,
+      "ties": 0,
+      "losses": 8,
+      "p_value": 0.0005054883658885956,
+      "n_pairs": 30
+    },
+    {
+      "reference": "random_search",
+      "metric": "final_regret",
+      "mean_difference": -0.013448369619109512,
+      "wins": 21,
+      "ties": 4,
+      "losses": 5,
+      "p_value": 0.00043497047866172236,
+      "n_pairs": 30
+    },
+    {
+      "reference": "conventional_surrogate_search",
+      "metric": "anytime_regret",
+      "mean_difference": -0.015211959541409359,
+      "wins": 26,
+      "ties": 0,
+      "losses": 4,
+      "p_value": 0.0001528710126876831,
+      "n_pairs": 30
+    },
+    {
+      "reference": "conventional_surrogate_search",
+      "metric": "final_regret",
+      "mean_difference": -0.005636403252153584,
+      "wins": 22,
+      "ties": 4,
+      "losses": 4,
+      "p_value": 0.002830349287603617,
+      "n_pairs": 30
+    }
+  ],
+  "generation_target": [
+    {
+      "generation": 0,
+      "anytime_regret": 0.04513746479917555,
+      "final_regret": 0.021604354103795128
+    },
+    {
+      "generation": 1,
+      "anytime_regret": 0.02856750683714998,
+      "final_regret": 0.010508977999302315
+    },
+    {
+      "generation": 2,
+      "anytime_regret": 0.029677949220940403,
+      "final_regret": 0.012988705693177319
+    },
+    {
+      "generation": 3,
+      "anytime_regret": 0.025853961339024557,
+      "final_regret": 0.00949011087349629
+    },
+    {
+      "generation": 4,
+      "anytime_regret": 0.025853961339024557,
+      "final_regret": 0.00949011087349629
+    },
+    {
+      "generation": 5,
+      "anytime_regret": 0.026232290738431106,
+      "final_regret": 0.008155984484685614
+    }
+  ]
+}

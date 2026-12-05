@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "RSI-001",
+  "description": "Recursive improvement of the experiment-selection strategy from experiment history. The strategy is improved on meta-train tasks, checked on meta-validation tasks, and compared with random search and a conventional surrogate search on the target task under equal evaluation budgets. The 200-row held-out test partition of input 1.csv is used once, at the end, for the single configuration selected without it.",
+  "baseline_config": "../inputs/input 3.json",
+  "outputs_dir": "../outputs",
+  "random_seed": 42,
+  "objective": {
+    "metric": "f1",
+    "secondary_metrics": ["roc_auc", "average_precision", "balanced_accuracy"],
+    "cv_folds": 5
+  },
+  "tasks": {
+    "target_note": "The target task is the 800-row training partition of input 1.csv (same split as BASELINE-001).",
+    "meta_train_generator_seeds": [101, 102, 103, 104],
+    "meta_validation_generator_seeds": [201, 202],
+    "generator_note": "Meta tasks reuse the generation parameters of input 3.json with a different random_state, then the same stratified 80/20 split; only their training partitions are used."
+  },
+  "candidate_pool": {
+    "size": 240,
+    "seed": 7,
+    "note": "A fixed pool of configurations sampled once from the search space. Every task is evaluated on the whole pool once and cached, so a strategy run is a sequence of lookups and budgets are exactly comparable."
+  },
+  "search": {
+    "budget_evaluations": 20,
+    "meta_train_seeds_per_task": 6,
+    "target_comparison_seeds": 30,
+    "final_selection_seed": 0
+  },
+  "self_improvement": {
+    "generations": 5,
+    "candidates_per_generation": 8,
+    "acceptance_margin": 0.0005,
+    "family_weight_temperature": 0.5,
+    "family_weight_floor": 0.03
+  },
+  "resources": {
+    "device": "cpu",
+    "n_jobs": -1,
+    "max_total_runtime_seconds": 1800
+  }
+}

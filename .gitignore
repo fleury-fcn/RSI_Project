@@ -6,3 +6,5 @@ __pycache__/
 mlruns/
 .idea/
 .pytest_cache/
+outputs/cache/
+outputs/quick/

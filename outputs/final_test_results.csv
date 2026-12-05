@@ -1,0 +1,5 @@
+model,accuracy,precision,recall,f1,balanced_accuracy,roc_auc,average_precision
+"selected (self-improved strategy), default rule",0.94,0.904762,0.904762,0.904762,0.930483,0.952497,0.944181
+"selected (self-improved strategy), OOF threshold",0.925,0.863636,0.904762,0.883721,0.919534,0.952497,0.944181
+"random search (same budget and seed), default rule",0.915,0.859375,0.873016,0.866142,0.903661,0.957595,0.940201
+BASELINE-001 logistic regression,0.82,0.745455,0.650794,0.694915,0.774302,0.865021,0.797924
