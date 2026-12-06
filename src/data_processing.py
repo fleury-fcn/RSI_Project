@@ -37,8 +37,7 @@ class Task:
     X: pd.DataFrame
     y: pd.Series
     source: str
-
-
+    groups: pd.Series | None = None  # when set, CV keeps each group in a single fold
 
 
 @lru_cache(maxsize=1)

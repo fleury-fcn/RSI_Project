@@ -18,10 +18,10 @@ import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score, f1_score,
                              make_scorer, precision_score, recall_score, roc_auc_score)
-from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_validate
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, cross_val_predict, cross_validate
 from threadpoolctl import threadpool_limits
 
-from .data_processing import Task
+from .data_processing import FrameworkError, Task
 from .model_training import build_pipeline, config_id
 
 CV_METRICS = ("f1", "roc_auc", "average_precision", "balanced_accuracy", "precision", "recall")
@@ -37,9 +37,18 @@ def scorers() -> dict[str, Any]:
         "recall": make_scorer(recall_score, zero_division=0),
     }
 
-
 def make_cv(n_splits: int, seed: int) -> StratifiedKFold:
     return StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+
+
+def cv_splits(task: Task, n_splits: int, seed: int):
+    """Row-level stratified folds, or whole-device folds when the task carries groups."""
+    if task.groups is None:
+        return make_cv(n_splits, seed)
+    splits = list(StratifiedGroupKFold(n_splits, shuffle= True, random_state=seed).split(task.X, task.y, task.groups))
+    if any(set(task.groups.iloc[tr]) & set(task.groups.iloc[te]) for tr , te in splits):
+        raise FrameworkError("Leakage: a device is in both training and validation")
+    return splits
 
 
 def evaluate_config(config: dict[str, Any], task: Task, n_splits: int, seed: int) -> dict[str, Any]:
@@ -50,7 +59,7 @@ def evaluate_config(config: dict[str, Any], task: Task, n_splits: int, seed: int
     # and nested OpenMP threads (HistGradientBoosting) would oversubscribe the CPU.
     with warnings.catch_warnings(record=True) as caught, threadpool_limits(limits=1):
         warnings.simplefilter("always")
-        scores = cross_validate(pipeline, task.X, task.y, cv=make_cv(n_splits, seed), scoring=scorers(),
+        scores = cross_validate(pipeline, task.X, task.y, cv=cv_splits(task, n_splits, seed), scoring=scorers(),
                                 return_train_score=True, n_jobs=1, error_score="raise")
     row: dict[str, Any] = {
         "task": task.name,
@@ -108,7 +117,7 @@ def out_of_fold_scores(config: dict[str, Any], task: Task, n_splits: int, seed: 
     """Out-of-fold continuous scores (probability or decision value) on the training rows."""
     pipeline = build_pipeline(config, seed)
     method = "predict_proba" if hasattr(pipeline, "predict_proba") and config["family"] != "svm_rbf" else "decision_function"
-    scores = cross_val_predict(pipeline, task.X, task.y, cv=make_cv(n_splits, seed), method=method)
+    scores = cross_val_predict(pipeline, task.X, task.y, cv=cv_splits(task, n_splits, seed), method=method)
     return scores[:, 1] if scores.ndim == 2 else scores
 
 
