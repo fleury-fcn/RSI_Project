@@ -1,0 +1,10 @@
+{
+  "cv": "StratifiedGroupKFold by device",
+  "budget": 20,
+  "margin": "1 SE",
+  "model": {
+    "family": "logistic_regression",
+    "C": 7.558375,
+    "class_weight": "balanced"
+  }
+}
