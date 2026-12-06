@@ -37,6 +37,8 @@ class Task:
     X: pd.DataFrame
     y: pd.Series
     source: str
+    groups :pd.Series | None = None
+
 
 
 @lru_cache(maxsize=1)
