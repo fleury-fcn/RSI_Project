@@ -14,8 +14,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.bootstrap import group_bootstrap_indices, group_row_index
-from src.experiment_tracking import write_csv_atomic, write_json_atomic
+from src.experiment_tracking import save_joblib_atomic, write_csv_atomic, write_json_atomic
 from src.pdf_export import Section, write_pdf
+from src.visualization import plot_scatter_and_bars
 
 MODULES = ["data_processing", "model_training", "model_evaluation", "optimization", "strategy_improvement",
            "experiment_tracking", "error_analysis", "visualization", "report_generation",
@@ -95,3 +96,21 @@ def test_pdf_export_writes_a_pdf(tmp_path):
 def test_pdf_export_missing_figure(tmp_path):
     with pytest.raises(FileNotFoundError):
         write_pdf(tmp_path / "r.pdf", "t", [Section("s", "x", [tmp_path / "absent.png"])])
+
+
+# --------------------------------------------------------------------------- generic helpers (dummy data only)
+def test_save_joblib_atomic_round_trip(tmp_path):
+    obj = {"values": [1.0, 2.0, 3.0, 4.0], "name": "dummy"}
+    out = save_joblib_atomic(obj, tmp_path / "sub" / "obj.joblib")
+    assert out == tmp_path / "sub" / "obj.joblib"
+    assert joblib.load(out) == obj
+    assert [p.name for p in out.parent.iterdir()] == ["obj.joblib"]
+
+
+def test_plot_scatter_and_bars_writes_png(tmp_path):
+    out = plot_scatter_and_bars([0.1, 0.2, 0.3, 0.4], [0.15, 0.25, 0.28, 0.45], ["a", "b", "c", "d"],
+                                [0.5, 0.6, 0.7, 0.8], ci_index=1, ci_low=0.55, ci_high=0.65,
+                                path=tmp_path / "fig" / "plot.png")
+    assert out == tmp_path / "fig" / "plot.png"
+    assert out.stat().st_size > 0
+    assert out.read_bytes().startswith(b"\x89PNG")

@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import joblib
 import numpy as np
 import pandas as pd
 import sklearn
@@ -84,6 +85,24 @@ def write_csv_atomic(frame: pd.DataFrame, path: Path, decimals: int = 6) -> None
 
 def write_json_atomic(data: Any, path: Path) -> None:
     _atomic_write(Path(path), lambda h: h.write(json.dumps(data, indent=2, sort_keys=False, default=_json_default) + "\n"))
+
+
+def save_joblib_atomic(obj: Any, path: Path) -> Path:
+    """Dump `obj` with joblib to a temporary file in the target folder, then move it into place atomically."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".tmp_", suffix=path.suffix, dir=str(path.parent))
+    os.close(fd)
+    try:
+        joblib.dump(obj, tmp)
+        umask = os.umask(0)
+        os.umask(umask)
+        os.chmod(tmp, 0o666 & ~umask)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+    return path
 
 
 def _json_default(value: Any) -> Any:

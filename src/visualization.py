@@ -126,3 +126,31 @@ def threshold_curve(curve: pd.DataFrame, threshold: float, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+
+
+def plot_scatter_and_bars(x, y, bar_labels, bar_values, ci_index: int, ci_low: float, ci_high: float, path: Path,
+                          titles: tuple[str, str] = ("Scatter", "Comparison"),
+                          axes_labels: tuple[str, str, str] = ("X", "Y", "Score")) -> Path:
+    """Two panels side by side: a scatter of (x, y) with the y = x line, and bars with one vertical interval.
+
+    Generic plotting only: the caller supplies every value, nothing is computed here.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4), dpi=150)
+
+    left.scatter(x, y, s=18, color=CATEGORICAL[0], alpha=0.8, edgecolor="white", linewidth=0.5)
+    left.axline((0, 0), slope=1, color=TEXT_2, linewidth=1, linestyle="--")
+    _style(left, titles[0], axes_labels[0], axes_labels[1])
+
+    positions = np.arange(len(bar_labels))
+    right.bar(positions, bar_values, color=[CATEGORICAL[i % len(CATEGORICAL)] for i in positions], width=0.6)
+    right.vlines(ci_index, ci_low, ci_high, color=TEXT, linewidth=1.5)
+    right.hlines([ci_low, ci_high], ci_index - 0.08, ci_index + 0.08, color=TEXT, linewidth=1.5)
+    right.set_xticks(positions, list(bar_labels))
+    _style(right, titles[1], "", axes_labels[2])
+
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path
