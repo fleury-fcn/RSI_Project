@@ -32,8 +32,8 @@ The project has three parts:
 | `final output 2.csv` to `6.pdf` | `outputs/sensor_study/` |
 
 ```bash
-python tools/deliverables.py before   # before recording: checks, then writes inputs 1-5 to ~/Desktop/Deliverables
-python tools/deliverables.py after    # after recording: adds final outputs 1-6 and builds Deliverables.zip
+python tools/deliverables.py before   # before recording: checks, then writes inputs 1-5 to ../Deliverables (next to the project)
+python tools/deliverables.py after    # after recording: adds final outputs 1-6 and builds ../Deliverables.zip
 ```
 
 ## Scope and RSI status

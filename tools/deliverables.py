@@ -6,7 +6,9 @@ missing. It performs no diagnosis and no repair; that work is done during the re
   python tools/deliverables.py before   # BEFORE recording, framework unmodified: writes inputs 1-5
   python tools/deliverables.py after    # AFTER recording: adds final outputs 1-6, builds Deliverables.zip
 
-Option: --dest FOLDER (default ~/Desktop/Deliverables). The zip is written next to that folder.
+Option: --dest FOLDER (default: Deliverables/ in the folder that contains the project, e.g.
+.../Mercor/Deliverables, so nothing appears on the desktop or in the project tree).
+The zip is written next to that folder.
 """
 from __future__ import annotations
 
@@ -108,7 +110,7 @@ def after(dest: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the Studio deliverables folder for SENSOR-001.")
     parser.add_argument("step", choices=["before", "after"])
-    parser.add_argument("--dest", type=Path, default=Path.home() / "Desktop" / "Deliverables")
+    parser.add_argument("--dest", type=Path, default=ROOT.parent / "Deliverables")
     args = parser.parse_args()
     (before if args.step == "before" else after)(args.dest.expanduser().resolve())
 
