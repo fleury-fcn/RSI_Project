@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "experiment_id": "RSI-001",
   "description": "Recursive improvement of the experiment-selection strategy from experiment history. The strategy is improved on meta-train tasks, checked on meta-validation tasks, and compared with random search and a conventional surrogate search on the target task under equal evaluation budgets. The 200-row held-out test partition of input 1.csv is used once, at the end, for the single configuration selected without it.",
-  "baseline_config": "../inputs/input 3.json",
+  "baseline_config": "../baseline_001/input 3.json",
   "outputs_dir": "../outputs",
   "random_seed": 42,
   "objective": {

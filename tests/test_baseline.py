@@ -2,7 +2,7 @@
 Baseline validation tests for RSI_Project (BASELINE-001).
 
 Run from the project root:   python -m pytest -q
-These tests never write into inputs/ or outputs/: every run they trigger
+These tests never write into baseline_001/ or outputs/: every run they trigger
 writes its results to a pytest temporary folder.
 
 They cover the baseline only. Tests for the adaptive framework, equal-budget
@@ -25,10 +25,10 @@ from sklearn.base import clone
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
-sys.dont_write_bytecode = True  # keep inputs/ free of __pycache__ when importing input 2.py
+sys.dont_write_bytecode = True  # keep baseline_001/ free of __pycache__ when importing input 2.py
 
 ROOT = Path(__file__).resolve().parent.parent
-INPUTS = ROOT / "inputs"
+INPUTS = ROOT / "baseline_001"
 DATASET = INPUTS / "input 1.csv"
 SCRIPT = INPUTS / "input 2.py"
 CONFIG = INPUTS / "input 3.json"

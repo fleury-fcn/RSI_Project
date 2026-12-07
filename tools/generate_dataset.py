@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-generate_dataset.py - reproducible generator for inputs/input 1.csv
+generate_dataset.py - reproducible generator for baseline_001/input 1.csv
 
-The generation parameters live in inputs/input 3.json (dataset.generation),
+The generation parameters live in baseline_001/input 3.json (dataset.generation),
 so the dataset is defined by the configuration, not by this script.
 
 Modes
 -----
   --check (default)  Regenerate the dataset in memory and compare it with
-                     inputs/input 1.csv and with the SHA-256 recorded in
+                     baseline_001/input 1.csv and with the SHA-256 recorded in
                      input 3.json. Writes nothing.
-  --write            Write inputs/input 1.csv. Refuses to overwrite a
+  --write            Write baseline_001/input 1.csv. Refuses to overwrite a
                      non-empty file unless --force is also given.
 
 Why --check compares numbers as well as bytes
@@ -25,7 +25,7 @@ comparison shows whether the difference is real.
 Usage
 -----
   python tools/generate_dataset.py            # check
-  python tools/generate_dataset.py --write    # create inputs/input 1.csv
+  python tools/generate_dataset.py --write    # create baseline_001/input 1.csv
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ import sklearn
 from sklearn.datasets import make_classification
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = PROJECT_ROOT / "inputs" / "input 3.json"
+CONFIG_PATH = PROJECT_ROOT / "baseline_001" / "input 3.json"
 
 
 def load_config(path: Path) -> dict:

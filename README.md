@@ -6,15 +6,35 @@ This repository holds the starting materials for an investigation of one questio
 > Can information collected from previous machine learning experiments improve the strategy
 > used to select and evaluate subsequent experiments?
 
-The project has two parts:
-- **BASELINE-001** (`inputs/`): a fixed synthetic dataset, a fixed configuration, a majority-class
+The project has three parts:
+- **BASELINE-001** (`baseline_001/`): a fixed synthetic dataset, a fixed configuration, a majority-class
   reference plus two conventional classifiers, and a reproducible cross-validated evaluation.
 - **RSI-001** (`main.py`, `src/`, `configs/rsi_framework.json`): a strategy for choosing which
   experiment to run next, improved generation after generation from the history of previous
   experiments, and compared with random search and a conventional surrogate search under equal
   evaluation budgets. Results and limits: `outputs/report.md`.
+- **SENSOR-001** (`data/`, `configs/sensor_study.json`, `src/device_data.py`): the recorded study. The
+  framework scores candidates with row-level cross-validation; the data are 2,000 repeated measurements of
+  400 sensor devices (synthetic, `tools/generate_sensor_dataset.py`), split 300 development / 100 reserved
+  devices. The diagnosis and the repair are done during the recording.
 
-**Baseline details, run commands and design decisions: see [`BASELINE_README.md`](BASELINE_README.md).**
+**Baseline details, run commands and design decisions: see [`baseline_001/README.md`](baseline_001/README.md).**
+
+## SENSOR-001 deliverables
+| Studio file | Source in this repository |
+|---|---|
+| `input 1.csv` | `data/sensor_measurements.csv` |
+| `input 2.py` | `src/model_evaluation.py` before the repair |
+| `input 3.json` | `configs/sensor_study.json` |
+| `input 4.csv` | row-level CV scores of the 60 pool configurations on the development devices, from the unmodified framework |
+| `input 5.py` | `tools/generate_sensor_dataset.py` |
+| `final output 1.py` | `src/model_evaluation.py` after the repair |
+| `final output 2.csv` to `6.pdf` | `outputs/sensor_study/` |
+
+```bash
+python tools/deliverables.py before   # before recording: checks, then writes inputs 1-5 to ~/Desktop/Deliverables
+python tools/deliverables.py after    # after recording: adds final outputs 1-6 and builds Deliverables.zip
+```
 
 ## Scope and RSI status
 The baseline is conventional model training. It is not recursive self-improvement, and neither
@@ -52,7 +72,8 @@ stated in the generated report.
 ## Layout
 | Path | Content |
 |---|---|
-| `inputs/` | The four official input files (`input 1.csv` to `input 4.csv`) |
+| `baseline_001/` | BASELINE-001 files (earlier static baseline, used by RSI-001 as its target task) |
+| `data/`, `configs/sensor_study.json`, `configs/device_partition.json` | SENSOR-001 dataset, study configuration and 300/100 device partition |
 | `tools/generate_dataset.py` | Regenerates or checks `input 1.csv` from the configuration |
 | `tests/test_baseline.py` | Baseline validation tests (`python -m pytest -q`) |
 | `configs/rsi_framework.json` | RSI-001 configuration (tasks, pool, budgets, generations) |

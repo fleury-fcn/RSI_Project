@@ -1,7 +1,7 @@
 """Data access for the RSI framework.
 
 The target dataset is loaded and validated through the baseline script
-(inputs/input 2.py), so the framework uses exactly the same checksum checks
+(baseline_001/input 2.py), so the framework uses exactly the same checksum checks
 and the same held-out split as BASELINE-001. Meta tasks are synthetic datasets
 from the same generator with other seeds; only their training partitions are used.
 """
@@ -21,7 +21,7 @@ import pandas as pd
 from sklearn.datasets import make_classification
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BASELINE_SCRIPT = PROJECT_ROOT / "inputs" / "input 2.py"
+BASELINE_SCRIPT = PROJECT_ROOT / "baseline_001" / "input 2.py"
 DEFAULT_FRAMEWORK_CONFIG = PROJECT_ROOT / "configs" / "rsi_framework.json"
 
 
@@ -43,9 +43,9 @@ class Task:
 
 @lru_cache(maxsize=1)
 def baseline_module():
-    """Import inputs/input 2.py (its file name is not a valid module name)."""
+    """Import baseline_001/input 2.py (its file name is not a valid module name)."""
     previous = sys.dont_write_bytecode
-    sys.dont_write_bytecode = True  # keep inputs/ free of __pycache__
+    sys.dont_write_bytecode = True  # keep baseline_001/ free of __pycache__
     try:
         spec = importlib.util.spec_from_file_location("baseline_input2", BASELINE_SCRIPT)
         module = importlib.util.module_from_spec(spec)
@@ -104,7 +104,7 @@ def load_target(framework_config: dict[str, Any]) -> dict[str, Any]:
     seed = config["experiment"]["random_seed"]
     X_train, y_train, test_idx = base.make_holdout_split(X, y, config, seed)
     return {
-        "task": Task("target", "target", X_train, y_train, "inputs/input 1.csv (training partition)"),
+        "task": Task("target", "target", X_train, y_train, "baseline_001/input 1.csv (training partition)"),
         "X_test": X.iloc[test_idx],
         "y_test": y.iloc[test_idx],
         "test_indices": test_idx,

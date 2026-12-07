@@ -43,7 +43,7 @@ def test_invalid_framework_config_is_rejected(tmp_path, change):
 
 
 def test_target_uses_the_baseline_split(target):
-    recorded = pd.read_csv(PROJECT_ROOT / "inputs" / "input 4.csv")
+    recorded = pd.read_csv(PROJECT_ROOT / "baseline_001" / "input 4.csv")
     assert set(recorded["test_indices_sha256"]) == {target["test_indices_sha256"]}
     assert len(target["task"].y) == 800 and len(target["y_test"]) == 200
     assert not set(target["task"].X.index) & set(target["X_test"].index)

@@ -1,13 +1,13 @@
 # RSI_Project — baseline (BASELINE-001)
 
-Static starting point for the Project Dawn recorded task. The four official input files are in `inputs/`.
+Static starting point for the Project Dawn recorded task. The four official input files are in this folder (`baseline_001/`).
 
 | File | Role |
 | --- | --- |
-| `inputs/input 1.csv` | Synthetic dataset: 1,000 rows, 20 numeric features (`feature_00`–`feature_19`), binary `target` (31.4% positive) |
-| `inputs/input 2.py` | Baseline script: validates the dataset, holds out a 20% test partition, runs 5-fold stratified CV of three pipelines, writes `input 4.csv` |
-| `inputs/input 3.json` | Configuration: seed, dataset path, checksum and generation parameters, split, CV, models, metrics, results path, resource limits |
-| `inputs/input 4.csv` | Results produced by running `input 2.py` (one row per model) |
+| `baseline_001/input 1.csv` | Synthetic dataset: 1,000 rows, 20 numeric features (`feature_00`–`feature_19`), binary `target` (31.4% positive) |
+| `baseline_001/input 2.py` | Baseline script: validates the dataset, holds out a 20% test partition, runs 5-fold stratified CV of three pipelines, writes `input 4.csv` |
+| `baseline_001/input 3.json` | Configuration: seed, dataset path, checksum and generation parameters, split, CV, models, metrics, results path, resource limits |
+| `baseline_001/input 4.csv` | Results produced by running `input 2.py` (one row per model) |
 
 Support files (not uploaded as inputs): `tools/generate_dataset.py` regenerates or checks the dataset from the configuration; `tests/test_baseline.py` holds the baseline validation tests.
 
@@ -16,12 +16,12 @@ Support files (not uploaded as inputs): `tools/generate_dataset.py` regenerates 
 ```bash
 python -m pip install -r requirements.txt
 python tools/generate_dataset.py          # check: dataset matches the configuration
-python "inputs/input 2.py" --validate-only
-python "inputs/input 2.py"                # rewrites inputs/input 4.csv on this machine
+python "baseline_001/input 2.py" --validate-only
+python "baseline_001/input 2.py"                # rewrites baseline_001/input 4.csv on this machine
 python -m pytest -q                       # 15 tests
 ```
 
-The script resolves every path from the configuration file's folder, so it runs the same from the project root, from `inputs/` or from a PyCharm run configuration.
+The script resolves every path from the configuration file's folder, so it runs the same from the project root, from `baseline_001/` or from a PyCharm run configuration.
 
 ## Design decisions
 
