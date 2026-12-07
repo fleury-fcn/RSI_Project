@@ -3,8 +3,8 @@
 Packaging only: this script copies files under their exact Studio names and checks that nothing is
 missing. It performs no diagnosis and no repair; that work is done during the recording.
 
-  python tools/deliverables.py before   # BEFORE recording: checks the project matches the commit, writes inputs 1-5
-  python tools/deliverables.py after    # AFTER recording: adds final outputs 1-6, builds Deliverables.zip
+  python tools/deliverables.py before   # BEFORE recording: checks the project matches the commit, writes inputs 1-6
+  python tools/deliverables.py after    # AFTER recording: adds artifact 1 and final outputs 1-6, builds Deliverables.zip
 
 Option: --dest FOLDER (default: Deliverables/ in the folder that contains the project, e.g.
 .../Mercor/Deliverables, so nothing appears on the desktop or in the project tree).
@@ -25,19 +25,22 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 STUDY = ROOT / "outputs" / "sensor_study"
 FRAMEWORK = ROOT / "src" / "model_evaluation.py"
+SCRIPT = ROOT / "run_sensor_study.py"
 INPUTS = {
     "input 1.csv": ROOT / "data" / "sensor_measurements.csv",
     "input 2.py": FRAMEWORK,
     "input 3.json": ROOT / "configs" / "sensor_study.json",
     "input 5.py": ROOT / "tools" / "generate_sensor_dataset.py",
+    "input 6.py": SCRIPT,  # the study script as prepared before the recording
 }
 OUTPUTS = {
     "final output 1.py": FRAMEWORK,
-    "final output 2.csv": STUDY / "final output 2.csv",
-    "final output 3.json": STUDY / "final output 3.json",
-    "final output 4.joblib": STUDY / "models" / "final output 4.joblib",
-    "final output 5.png": STUDY / "figures" / "final output 5.png",
-    "final output 6.pdf": STUDY / "reports" / "final output 6.pdf",
+    "final output 2.csv": STUDY / "comparison.csv",
+    "final output 3.json": STUDY / "selected_config.json",
+    "final output 4.joblib": STUDY / "models" / "model.joblib",
+    "final output 5.png": STUDY / "figures" / "bias_and_test.png",
+    "final output 6.pdf": STUDY / "reports" / "report.pdf",
+    "artifact 1.py": SCRIPT,  # the study script as completed during the recording
 }
 ALL_NAMES = sorted([*INPUTS, "input 4.csv", *OUTPUTS])
 
@@ -92,8 +95,9 @@ def before(dest: Path) -> None:
 
 
 def after(dest: Path) -> None:
-    if not changed("src/model_evaluation.py"):
-        sys.exit("src/model_evaluation.py is unchanged: the repair made during the recording is missing.")
+    for path in ("src/model_evaluation.py", "run_sensor_study.py"):
+        if not changed(path):
+            sys.exit(f"{path} is unchanged: the work done during the recording is missing.")
     missing = [n for n in [*INPUTS, "input 4.csv"] if not (dest / n).is_file()]
     missing += [n for n, p in OUTPUTS.items() if not p.is_file()]
     if missing:

@@ -16,7 +16,10 @@ The project has three parts:
 - **SENSOR-001** (`data/`, `configs/sensor_study.json`, `src/device_data.py`): the recorded study. The
   framework scores candidates with row-level cross-validation; the data are 2,000 repeated measurements of
   400 sensor devices (synthetic, `tools/generate_sensor_dataset.py`), split 300 development / 100 reserved
-  devices. The diagnosis and the repair are done during the recording.
+  devices. `run_sensor_study.py` is the study script prepared before the recording: it scores the pool
+  with the framework's cross-validation, runs the framework's adaptive search and writes the comparison and
+  the selected configuration; it also holds a single-test helper and a report helper. The diagnosis and
+  the repair are done during the recording.
 
 **Baseline details, run commands and design decisions: see [`baseline_001/README.md`](baseline_001/README.md).**
 
@@ -28,12 +31,19 @@ The project has three parts:
 | `input 3.json` | `configs/sensor_study.json` |
 | `input 4.csv` | row-level CV scores of the 60 pool configurations on the development devices, from the unmodified framework |
 | `input 5.py` | `tools/generate_sensor_dataset.py` |
+| `input 6.py` | `run_sensor_study.py` as prepared before the recording |
+| `artifact 1.py` | `run_sensor_study.py` as completed during the recording |
 | `final output 1.py` | `src/model_evaluation.py` after the repair |
-| `final output 2.csv` to `6.pdf` | `outputs/sensor_study/` |
+| `final output 2.csv` | `outputs/sensor_study/comparison.csv` (row-level and device-level scores, bias) |
+| `final output 3.json` | `outputs/sensor_study/selected_config.json` (corrected configuration and selected model) |
+| `final output 4.joblib` | `outputs/sensor_study/models/model.joblib` (fitted pipeline and its configuration) |
+| `final output 5.png` | `outputs/sensor_study/figures/bias_and_test.png` |
+| `final output 6.pdf` | `outputs/sensor_study/reports/report.pdf` |
 
 ```bash
-python tools/deliverables.py before   # before recording: checks, then writes inputs 1-5 to ../Deliverables (next to the project)
-python tools/deliverables.py after    # after recording: adds final outputs 1-6 and builds ../Deliverables.zip
+python run_sensor_study.py           # the study (run from PyCharm during the recording)
+python tools/deliverables.py before   # before recording: checks, then writes inputs 1-6 to ../Deliverables (next to the project)
+python tools/deliverables.py after    # after recording: adds artifact 1 and final outputs 1-6, builds ../Deliverables.zip
 ```
 
 ## Scope and RSI status
