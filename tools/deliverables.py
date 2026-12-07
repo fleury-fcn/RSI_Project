@@ -3,7 +3,7 @@
 Packaging only: this script copies files under their exact Studio names and checks that nothing is
 missing. It performs no diagnosis and no repair; that work is done during the recording.
 
-  python tools/deliverables.py before   # BEFORE recording, framework unmodified: writes inputs 1-5
+  python tools/deliverables.py before   # BEFORE recording: checks the project matches the commit, writes inputs 1-5
   python tools/deliverables.py after    # AFTER recording: adds final outputs 1-6, builds Deliverables.zip
 
 Option: --dest FOLDER (default: Deliverables/ in the folder that contains the project, e.g.
@@ -60,13 +60,16 @@ def show(dest: Path, names: list[str]) -> None:
 
 
 def before(dest: Path) -> None:
-    dirty = changed("src", "data", "configs", "tools")
-    if dirty:
-        sys.exit("Restore the original framework first (git stash), these files differ from the commit:\n  "
-                 + "\n  ".join(dirty))
     if STUDY.exists():
         shutil.rmtree(STUDY)
         print(f"Removed {STUDY.relative_to(ROOT)} (generated files) so every result is produced on camera.")
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
+                            capture_output=True, text=True, check=True).stdout.splitlines()
+    if status:
+        sys.exit("The project must match the last commit before recording. Fix these first:\n  "
+                 + "\n  ".join(status)
+                 + "\n'??' = not in the repository: move it out of the project folder."
+                 + "\n' M' = modified: restore it with  git checkout -- <file>")
 
     from src import device_data as dd, model_evaluation as me, model_training as mt
     from src.data_processing import Task
