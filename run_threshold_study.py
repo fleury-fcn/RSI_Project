@@ -3,9 +3,9 @@
 It continues SENSOR-001. It reads the model selected there and the comparison of the 60 configurations
 (results/sensor_001, copied from the SENSOR-001 deliverables), takes the best configuration of each model
 family, and lets the framework choose a decision threshold on out-of-fold scores (out_of_fold_scores in
-src/model_evaluation.py, choose_threshold in src/error_analysis.py). Three helpers are ready for the end of
-the study: the threshold decision with a noise margin, one confirmation on the 200 new devices, and the
-chart and report.
+src/model_evaluation.py, choose_threshold in src/error_analysis.py). The helpers are ready for the study: the
+side-by-side comparison of row and device folds, the threshold decision with a noise margin, the files that
+freeze it, one confirmation on the 200 new devices, and the chart and report.
 
 Run from the project root: python run_threshold_study.py
 """
@@ -52,6 +52,14 @@ def promise(task):
     return pd.DataFrame(rows).set_index("family")
 
 
+def compare(row, grp):
+    """The two `promise` tables side by side, with the distortion: the F1 promised with row folds minus the F1
+    promised with device folds."""
+    both = row.join(grp, lsuffix="_row", rsuffix="_device")
+    both["distortion"] = both.promised_f1_row - both.promised_f1_device
+    return both
+
+
 def decide(scores, splits, c):
     """Keep the default threshold (0.5) or adopt the tuned one? The tuned threshold is adopted only if its
     mean F1 gain over the folds is larger than c standard errors of that gain."""
@@ -63,6 +71,14 @@ def decide(scores, splits, c):
     return {"tuned_threshold": round(float(tuned), 4), "mean_gain": round(float(gain.mean()), 4),
             "se": round(float(se), 4), "c": c, "decision": "tuned" if adopt else "default",
             "threshold": round(float(tuned), 4) if adopt else 0.5}
+
+
+def freeze(both, decision):
+    """Write the comparison by family (CSV) and the decision with its configuration and validation (JSON), before
+    any new device is read. fresh_test only opens the new devices for this frozen decision."""
+    et.write_csv_atomic(both.reset_index(), out["root"] / "threshold_by_family.csv")
+    et.write_json_atomic({**decision, "config": selected, "cv": "StratifiedGroupKFold on device_id"},
+                         out["root"] / "threshold_decision.json")
 
 
 def fresh_test(config, decision):
@@ -91,9 +107,11 @@ def fresh_test(config, decision):
     return r
 
 
-def write_report(diag, both, decision, fresh, promised, note):
+def write_report(diag, both, decision, fresh, scores, note):
     """Chart and PDF report. `both` holds, per family, the threshold and promised F1 with row folds and with
-    device folds; `promised` is the device-fold F1 of the selected model at the chosen threshold."""
+    device folds; `scores` are the device-fold out-of-fold scores of the selected model, which give the F1
+    promised at the chosen threshold."""
+    promised = f1_score(y, scores >= decision["threshold"])
     lo, hi = fresh["f1_chosen_ci95"]
     order = both.sort_values("distortion").index
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4), dpi=150)

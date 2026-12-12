@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -71,7 +72,7 @@ def before(dest: Path) -> None:
         sys.exit("The project must match the last commit before recording. Fix these first:\n  "
                  + "\n  ".join(status)
                  + "\nIf these are your SENSOR-001 changes, commit them first (see README, SENSOR-002).")
-    if "groups: pd.Series | None" not in (ROOT / "src" / "data_processing.py").read_text():
+    if not re.search(r"groups\s*:\s*pd\.Series\s*\|\s*None", (ROOT / "src" / "data_processing.py").read_text()):
         sys.exit("The SENSOR-001 repair is not in the last commit (Task has no groups field). Commit it first.")
     missing = [p for p in CHAIN.values() if not (PREVIOUS / p).is_file()]
     if missing:
