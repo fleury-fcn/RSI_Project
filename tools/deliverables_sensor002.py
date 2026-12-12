@@ -21,6 +21,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 PREVIOUS = ROOT.parent / "Deliverables"            # SENSOR-001 deliverables (its final outputs are our inputs)
 RESULTS = ROOT / "results" / "sensor_001"           # where the study script reads the SENSOR-001 results
 STUDY = ROOT / "outputs" / "threshold_study"
