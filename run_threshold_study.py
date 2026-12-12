@@ -101,7 +101,7 @@ def write_report(diag, both, decision, fresh, promised, note):
     left.scatter(both.promised_f1_row[order], range(len(order)), color=vz.CATEGORICAL[1], label="row folds", zorder=3)
     left.scatter(both.promised_f1_device[order], range(len(order)), color=vz.CATEGORICAL[0], label="device folds", zorder=3)
     left.set_yticks(range(len(order)), list(order))
-    left.legend(frameon=False, fontsize=8)
+    left.legend(frameon=False, fontsize=8, loc="lower right")
     vz._style(left, "Promised F1 at the chosen threshold", "Out-of-fold F1", "")
     labels = ["promised\n(device CV, 0.5)", "new devices\n(0.5)", "new devices\n(tuned)"]
     right.bar(range(3), [promised, fresh["f1_default"], fresh["f1_tuned"]], width=0.6,
@@ -109,7 +109,7 @@ def write_report(diag, both, decision, fresh, promised, note):
     right.errorbar(1, fresh["f1_chosen"], yerr=[[fresh["f1_chosen"] - lo], [hi - fresh["f1_chosen"]]], color=vz.TEXT,
                    capsize=4)
     right.set_xticks(range(3), labels)
-    vz._style(right, f"Selected model ({selected['family']}): promised vs confirmed", "", "F1")
+    vz._style(right, "Selected model: promised vs confirmed", "", "F1")
     fig.tight_layout()
     png = out["figures"] / "threshold_promises.png"
     fig.savefig(png)
