@@ -8,3 +8,6 @@ mlruns/
 .pytest_cache/
 outputs/cache/
 outputs/quick/
+outputs/sensor_study/
+outputs/threshold_study/
+results/

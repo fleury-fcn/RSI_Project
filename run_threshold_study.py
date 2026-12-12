@@ -1,0 +1,113 @@
+"""SENSOR-002 threshold study script, prepared before the recording.
+
+It continues SENSOR-001. It reads the model selected there and the comparison of the 60 configurations
+(results/sensor_001, copied from the SENSOR-001 deliverables), takes the best configuration of each model
+family, and lets the framework choose a decision threshold on out-of-fold scores (out_of_fold_scores in
+src/model_evaluation.py, choose_threshold in src/error_analysis.py). Three helpers are ready for the end of
+the study: the threshold decision with a noise margin, one confirmation on the 200 new devices, and the
+chart and report.
+
+Run from the project root: python run_threshold_study.py
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import f1_score
+
+from src import bootstrap as bs, device_data as dd, error_analysis as ea, experiment_tracking as et
+from src import model_evaluation as me, model_training as mt, pdf_export as pe, visualization as vz
+from src.data_processing import Task
+
+cfg = dd.load_study_config()
+e, out = cfg["experiment"], dd.ensure_output_dirs(cfg, "threshold_study")
+dev = dd.load_development(cfg)
+X, y, g = dev.X, dev.y, dev.groups
+k, seed = e["cv_folds"], e["cv_seed"]
+previous = Path("results/sensor_001")
+selected = json.loads((previous / "selected_config.json").read_text())["selected"]
+comparison = pd.read_csv(previous / "comparison.csv")
+best = comparison.sort_values("device_f1", ascending=False).groupby("family").head(1)
+families = {r.family: json.loads(r.config_json) for r in best.itertuples()}
+
+
+def overlap(cv, groups):
+    """Share of validation rows whose device also has rows in the training folds made by `cv`."""
+    return float(np.mean([np.isin(groups.iloc[te], groups.iloc[tr]).mean() for tr, te in cv.split(X, y)]))
+
+
+def promise(task):
+    """For the best configuration of each family: the threshold the framework chooses on out-of-fold
+    scores of `task`, and the F1 that threshold promises."""
+    rows = []
+    for family, config in families.items():
+        t = ea.choose_threshold(y.to_numpy(), me.out_of_fold_scores(config, task, k, seed))
+        rows.append({"family": family, "threshold": t["threshold"], "promised_f1": t["oof_f1_at_threshold"]})
+    return pd.DataFrame(rows).set_index("family")
+
+
+def decide(scores, splits, c):
+    """Keep the default threshold (0.5) or adopt the tuned one? The tuned threshold is adopted only if its
+    mean F1 gain over the folds is larger than c standard errors of that gain."""
+    tuned = ea.choose_threshold(y.to_numpy(), scores)["threshold"]
+    gain = np.array([f1_score(y.iloc[te], scores[te] >= tuned) - f1_score(y.iloc[te], scores[te] >= 0.5)
+                     for _, te in splits])
+    se = gain.std(ddof=1) / np.sqrt(len(gain))
+    adopt = bool(gain.mean() > c * se)
+    return {"tuned_threshold": round(tuned, 4), "mean_gain": round(gain.mean(), 4), "se": round(se, 4), "c": c,
+            "decision": "tuned" if adopt else "default", "threshold": round(tuned, 4) if adopt else 0.5}
+
+
+def fresh_test(config, decision):
+    """Fit the selected configuration on the 300 development devices and score the 200 new devices once, at
+    the default and at the tuned threshold, with intervals from a bootstrap of whole devices. The result is
+    stored: later runs reuse it and never open the new devices again."""
+    stored = out["root"] / "fresh_result.json"
+    if not stored.is_file():
+        frozen = json.loads((out["root"] / "threshold_decision.json").read_text())
+        new = dd.load_fresh_devices(cfg, acknowledge_final_evaluation=frozen["threshold"] == decision["threshold"])
+        model = mt.build_pipeline(config, seed).fit(X, y)
+        s = me.continuous_scores(model, new.X)
+        f1 = lambda i, t: f1_score(new.y.iloc[i], s[i] >= t)
+        boot = [(f1(i, decision["threshold"]), f1(i, decision["tuned_threshold"]) - f1(i, 0.5))
+                for i in bs.group_bootstrap_indices(new.groups, e["n_bootstrap"], e["bootstrap_seed"])]
+        everything = np.arange(len(new.y))
+        et.save_joblib_atomic({"pipeline": model, "config": config, "threshold": decision["threshold"]},
+                              out["models"] / "model.joblib")
+        et.write_json_atomic({"f1_default": f1(everything, 0.5), "f1_tuned": f1(everything, decision["tuned_threshold"]),
+                              "f1_chosen": f1(everything, decision["threshold"]),
+                              "f1_chosen_ci95": np.percentile([b[0] for b in boot], [2.5, 97.5]),
+                              "gain_ci95": np.percentile([b[1] for b in boot], [2.5, 97.5])}, stored)
+    r = json.loads(stored.read_text())
+    print(f"200 new devices: F1 {r['f1_default']:.3f} at 0.5, {r['f1_tuned']:.3f} at the tuned threshold; "
+          f"gain 95% interval [{r['gain_ci95'][0]:.3f}, {r['gain_ci95'][1]:.3f}]")
+    return r
+
+
+def write_report(diag, both, decision, fresh, promised, note):
+    """Chart and PDF report. `both` holds, per family, the threshold and promised F1 with row folds and with
+    device folds; `promised` is the device-fold F1 of the selected model at the chosen threshold."""
+    lo, hi = fresh["f1_chosen_ci95"]
+    png = vz.plot_scatter_and_bars(both.promised_f1_row, both.promised_f1_device, ["promised (device CV)", "new devices"],
+                                   [promised, fresh["f1_chosen"]], 1, lo, hi, out["figures"] / "threshold_promises.png",
+                                   ("Best configuration of each family", "Selected model, chosen threshold"),
+                                   ("Promised F1, row folds", "Promised F1, device folds", "F1"))
+    text = "\n".join([
+        f"Before the repair, out_of_fold_scores ignored the device groups (identical scores: {diag['groups_ignored']}); "
+        f"{diag['overlap']:.0%} of validation rows had their device in training.",
+        f"Row folds overstated the promised F1 by {both.distortion.mean():.3f} on average, up to "
+        f"{both.distortion.max():.3f} ({both.distortion.idxmax()}); thresholds moved by up to "
+        f"{(both.threshold_row - both.threshold_device).abs().max():.3f}.",
+        f"Selected model ({selected['family']}): tuned threshold {decision['tuned_threshold']:.3f}, mean fold gain "
+        f"{decision['mean_gain']:.4f} for a standard error of {decision['se']:.4f} (c = {decision['c']}): "
+        f"decision {decision['decision']}, threshold {decision['threshold']}.",
+        f"200 new devices: F1 {fresh['f1_default']:.3f} at 0.5 and {fresh['f1_tuned']:.3f} at the tuned threshold "
+        f"(gain 95% interval [{fresh['gain_ci95'][0]:.3f}, {fresh['gain_ci95'][1]:.3f}]); chosen threshold "
+        f"{fresh['f1_chosen']:.3f}, 95% interval [{lo:.3f}, {hi:.3f}].",
+        f"Interpretation: {note}",
+        "Limits: synthetic data, one CV seed, one search seed from SENSOR-001, 200 new devices."])
+    pe.write_pdf(out["reports"] / "report.pdf", "SENSOR-002 threshold study report", [pe.Section("Findings", text, [png])])
+    print("Chart and report written.")
+
+

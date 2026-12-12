@@ -21,11 +21,18 @@ Modes
                      with the SHA-256 recorded in the configuration. Writes nothing.
   --write            Write the dataset file. Refuses to overwrite a non-empty file
                      unless --force is also given.
+  --fresh            Work on the fresh-devices file instead (configuration section
+                     "fresh_devices"): new devices drawn from the SAME generative model
+                     (same beta, intercept and variances; new device locations, device
+                     effects, noise and targets from the fresh seed). Added for SENSOR-002,
+                     because the 100 reserved test devices were used once in SENSOR-001.
 
 Usage
 -----
   python tools/generate_sensor_dataset.py
   python tools/generate_sensor_dataset.py --write
+  python tools/generate_sensor_dataset.py --fresh            # check data/sensor_fresh_devices.csv
+  python tools/generate_sensor_dataset.py --fresh --write
 """
 from __future__ import annotations
 
@@ -44,16 +51,37 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PROJECT_ROOT / "configs" / "sensor_study.json"
 
 
+def draw_beta(gen: dict, rng: np.random.Generator) -> np.ndarray:
+    """Coefficients of the generative model: the first draws of the dataset seed."""
+    p = gen["n_features"]
+    if not 0 < gen["n_informative"] <= p:
+        raise ValueError("n_informative must be in [1, n_features]")
+    beta = np.zeros(p)
+    beta[: gen["n_informative"]] = rng.normal(0.0, gen["coefficient_sd"], gen["n_informative"])
+    return beta
+
+
 def build_frame(dataset_config: dict) -> pd.DataFrame:
     """Generate the dataset described by `dataset_config` (the "dataset" section)."""
     gen = dataset_config["generation"]
     rng = np.random.default_rng(gen["seed"])
-    n_dev, per, p = gen["n_devices"], gen["measurements_per_device"], gen["n_features"]
-    if not 0 < gen["n_informative"] <= p:
-        raise ValueError("n_informative must be in [1, n_features]")
+    beta = draw_beta(gen, rng)
+    return draw_devices(dataset_config, beta, rng, gen["n_devices"], gen["device_id_pattern"])
 
-    beta = np.zeros(p)
-    beta[: gen["n_informative"]] = rng.normal(0.0, gen["coefficient_sd"], gen["n_informative"])
+
+def build_fresh_frame(dataset_config: dict, fresh: dict) -> pd.DataFrame:
+    """New devices from the same generative model: beta from the dataset seed, everything else from the fresh seed."""
+    gen = dataset_config["generation"]
+    beta = draw_beta(gen, np.random.default_rng(gen["seed"]))
+    return draw_devices(dataset_config, beta, np.random.default_rng(fresh["seed"]), fresh["n_devices"],
+                        fresh["device_id_pattern"])
+
+
+def draw_devices(dataset_config: dict, beta: np.ndarray, rng: np.random.Generator, n_dev: int,
+                 id_pattern: str) -> pd.DataFrame:
+    """Devices, measurements and targets for a given beta (the draws after beta, in the original order)."""
+    gen = dataset_config["generation"]
+    per, p = gen["measurements_per_device"], gen["n_features"]
     mu = rng.normal(0.0, gen["device_location_sd"], (n_dev, p))
     u = rng.normal(0.0, gen["device_effect_sd"], n_dev)
 
@@ -65,17 +93,17 @@ def build_frame(dataset_config: dict) -> pd.DataFrame:
 
     frame = pd.DataFrame(X, columns=[f"{dataset_config['feature_prefix']}{i:02d}" for i in range(p)])
     frame.insert(0, dataset_config["measurement_column"], np.tile(np.arange(1, per + 1), n_dev))
-    frame.insert(0, dataset_config["device_column"], [gen["device_id_pattern"].format(d + 1) for d in device])
+    frame.insert(0, dataset_config["device_column"], [id_pattern.format(d + 1) for d in device])
     frame[dataset_config["target_column"]] = y
     if gen.get("shuffle_rows", True):
         frame = frame.iloc[rng.permutation(len(frame))].reset_index(drop=True)
     return frame
 
 
-def build_dataset_bytes(dataset_config: dict) -> bytes:
+def build_dataset_bytes(dataset_config: dict, fresh: dict | None = None) -> bytes:
+    frame = build_frame(dataset_config) if fresh is None else build_fresh_frame(dataset_config, fresh)
     buffer = io.StringIO()
-    build_frame(dataset_config).to_csv(buffer, index=False, float_format=dataset_config["generation"]["float_format"],
-                                       lineterminator="\n")
+    frame.to_csv(buffer, index=False, float_format=dataset_config["generation"]["float_format"], lineterminator="\n")
     return buffer.getvalue().encode("utf-8")
 
 
@@ -88,13 +116,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--write", action="store_true", help="write the dataset file")
     parser.add_argument("--force", action="store_true", help="allow overwriting a non-empty dataset file")
+    parser.add_argument("--fresh", action="store_true", help="the fresh-devices file (section fresh_devices)")
     args = parser.parse_args(argv)
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
     ds = config["dataset"]
-    dataset_path = (args.config.parent / ds["path"]).resolve()
-    generated = build_dataset_bytes(ds)
-    generated_sha, recorded_sha = sha256(generated), ds.get("sha256")
+    target = config["fresh_devices"] if args.fresh else ds
+    dataset_path = (args.config.parent / target["path"]).resolve()
+    generated = build_dataset_bytes(ds, config["fresh_devices"] if args.fresh else None)
+    generated_sha, recorded_sha = sha256(generated), target.get("sha256")
 
     print(f"Python {platform.python_version()} | NumPy {np.__version__} | pandas {pd.__version__} | {platform.platform()}")
     print(f"Generated SHA-256: {generated_sha}")
@@ -106,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         dataset_path.parent.mkdir(parents=True, exist_ok=True)
         dataset_path.write_bytes(generated)
-        print(f"Wrote {dataset_path} ({len(generated)} bytes). Record the SHA-256 above in dataset.sha256.")
+        print(f"Wrote {dataset_path} ({len(generated)} bytes). Record the SHA-256 above in the configuration.")
         return 0
 
     if not dataset_path.is_file():

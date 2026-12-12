@@ -93,9 +93,14 @@ def load_study_config(path: Path = DEFAULT_STUDY_CONFIG) -> dict[str, Any]:
     return config
 
 
-def ensure_output_dirs(config: dict[str, Any]) -> dict[str, Path]:
-    """Create the study output folders (empty) and return them by name."""
+def ensure_output_dirs(config: dict[str, Any], folder: str | None = None) -> dict[str, Path]:
+    """Create the study output folders (empty) and return them by name.
+
+    `folder` puts them in a sibling of the configured outputs folder (e.g. "threshold_study" for SENSOR-002).
+    """
     root = Path(config["_outputs_dir"])
+    if folder is not None:
+        root = root.parent / folder
     dirs = {"root": root, "figures": root / "figures", "models": root / "models", "reports": root / "reports"}
     for folder in dirs.values():
         folder.mkdir(parents=True, exist_ok=True)
@@ -333,3 +338,25 @@ def load_reserved_test(config: dict[str, Any], *, acknowledge_final_evaluation: 
     validate_sensor_dataset(frame, config)
     manifest = load_or_create_manifest(frame, digest, config, create=False)
     return _subset(frame, manifest["reserved_test_devices"], config, "reserved_test")
+
+
+def load_fresh_devices(config: dict[str, Any], *, acknowledge_final_evaluation: bool = False) -> DeviceData:
+    """The 200 new devices of SENSOR-002 (same generative model, never seen). For one final confirmation only."""
+    if acknowledge_final_evaluation is not True:
+        raise FrameworkError("The fresh devices are for the single confirmation of SENSOR-002. Call "
+                             "load_fresh_devices(config, acknowledge_final_evaluation=True) only once the "
+                             "decision is made and frozen.")
+    fresh, ds = config["fresh_devices"], config["dataset"]
+    path = (Path(config["_path"]).parent / fresh["path"]).resolve()
+    if not path.is_file():
+        raise FrameworkError(f"Fresh devices not found: {path}. "
+                             "Run `python tools/generate_sensor_dataset.py --fresh --write` to create them.")
+    digest = sha256_file(path)
+    if digest != fresh["sha256"]:
+        raise FrameworkError(f"Fresh devices checksum mismatch: file {digest}, configuration {fresh['sha256']}.")
+    frame = pd.read_csv(path, dtype={ds["device_column"]: str})
+    counts = frame[ds["device_column"]].value_counts()
+    if len(frame) != fresh["expected_rows"] or len(counts) != fresh["n_devices"] \
+            or (counts != ds["measurements_per_device"]).any():
+        raise FrameworkError("Fresh devices file does not have the expected devices and measurements.")
+    return _subset(frame, list(counts.index), config, "fresh")

@@ -16,8 +16,9 @@ import pytest
 
 from src.data_processing import PROJECT_ROOT, FrameworkError
 from src.device_data import (DEFAULT_STUDY_CONFIG, build_manifest, dataset_metadata, ensure_output_dirs,
-                             load_development, load_or_create_manifest, load_reserved_test, load_sensor_dataset,
-                             load_study_config, make_device_partition, validate_manifest, validate_sensor_dataset)
+                             load_development, load_fresh_devices, load_or_create_manifest, load_reserved_test,
+                             load_sensor_dataset, load_study_config, make_device_partition, validate_manifest,
+                             validate_sensor_dataset)
 
 N_DEV, PER, N_FEAT = 20, 5, 4
 
@@ -226,3 +227,27 @@ def test_real_dataset_structure_and_manifest():
     assert not dev & res
     assert dev | res == set(frame["device_id"])
     assert load_development(config).groups.nunique() == 300
+
+
+def test_fresh_devices_match_generator_and_are_guarded():
+    """SENSOR-002: the 200 new devices are reproducible, new, and readable only with the acknowledgement."""
+    config = load_study_config()
+    fresh = config["fresh_devices"]
+    path = (Path(config["_path"]).parent / fresh["path"]).resolve()
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == fresh["sha256"]
+    assert _generator().build_dataset_bytes(config["dataset"], fresh) == path.read_bytes()
+    with pytest.raises(FrameworkError, match="single confirmation"):
+        load_fresh_devices(config)
+    new = load_fresh_devices(config, acknowledge_final_evaluation=True)
+    assert (len(new.y), new.groups.nunique()) == (1000, 200)
+    assert not set(new.groups) & set(load_development(config).groups)
+
+
+def test_fresh_devices_share_the_generative_coefficients():
+    """Same beta as the study dataset: it is drawn first from the dataset seed in both cases."""
+    gen = load_study_config()["dataset"]["generation"]
+    module = _generator()
+    first = module.draw_beta(gen, np.random.default_rng(gen["seed"]))
+    again = module.draw_beta(gen, np.random.default_rng(gen["seed"]))
+    np.testing.assert_array_equal(first, again)
+    assert np.count_nonzero(first) == gen["n_informative"]
