@@ -20,6 +20,7 @@ from src import bootstrap as bs, device_data as dd, error_analysis as ea, experi
 from src import model_evaluation as me, model_training as mt, pdf_export as pe, visualization as vz
 from src.data_processing import Task
 
+pd.set_option("display.width", 140)
 cfg = dd.load_study_config()
 e, out = cfg["experiment"], dd.ensure_output_dirs(cfg, "threshold_study")
 dev = dd.load_development(cfg)
@@ -55,8 +56,9 @@ def decide(scores, splits, c):
                      for _, te in splits])
     se = gain.std(ddof=1) / np.sqrt(len(gain))
     adopt = bool(gain.mean() > c * se)
-    return {"tuned_threshold": round(tuned, 4), "mean_gain": round(gain.mean(), 4), "se": round(se, 4), "c": c,
-            "decision": "tuned" if adopt else "default", "threshold": round(tuned, 4) if adopt else 0.5}
+    return {"tuned_threshold": round(float(tuned), 4), "mean_gain": round(float(gain.mean()), 4),
+            "se": round(float(se), 4), "c": c, "decision": "tuned" if adopt else "default",
+            "threshold": round(float(tuned), 4) if adopt else 0.5}
 
 
 def fresh_test(config, decision):
