@@ -46,6 +46,39 @@ python tools/deliverables.py before   # before recording: checks, then writes in
 python tools/deliverables.py after    # after recording: adds artifact 1 and final outputs 1-6, builds ../Deliverables.zip
 ```
 
+## SENSOR-002 threshold study (continues SENSOR-001)
+
+SENSOR-001 repaired cross-validation in `evaluate_config`, but `out_of_fold_scores` (used to choose decision
+thresholds) still builds row-level folds. SENSOR-002 measures how this distorts the threshold and the F1 it
+promises, repairs that path, decides the threshold of the selected model with a noise margin, and confirms the
+decision once on 200 new devices.
+
+Prepared before the recording: `run_threshold_study.py` (helpers only), `data/sensor_fresh_devices.csv`
+(200 new devices from the same generative model, checksum in `configs/sensor_study.json`, read only through
+`device_data.load_fresh_devices(..., acknowledge_final_evaluation=True)`), and `tools/deliverables_sensor002.py`.
+
+| Studio file | Source |
+|---|---|
+| input 1–6 | SENSOR-001 final outputs 1–6 (from `../Deliverables`) |
+| input 7.csv | `data/sensor_fresh_devices.csv` |
+| input 8.py | `run_threshold_study.py` as prepared |
+| final output 1.py | `src/model_evaluation.py` after the recording |
+| final output 2.csv | `outputs/threshold_study/threshold_by_family.csv` |
+| final output 3.json | `outputs/threshold_study/threshold_decision.json` |
+| final output 4.joblib | `outputs/threshold_study/models/model.joblib` |
+| final output 5.png | `outputs/threshold_study/figures/threshold_promises.png` |
+| final output 6.pdf | `outputs/threshold_study/reports/report.pdf` |
+| artifact 1.py | `run_threshold_study.py` as completed |
+
+```bash
+# once, after SENSOR-001 was submitted: keep its changes in a local commit, then update
+git add src/model_evaluation.py src/data_processing.py run_sensor_study.py
+git commit -m "SENSOR-001: device-level validation (recorded task 1)"
+git pull --rebase
+python tools/deliverables_sensor002.py before   # just before recording
+python tools/deliverables_sensor002.py after    # just after recording -> ../Deliverables_SENSOR-002.zip
+```
+
 ## Scope and RSI status
 The baseline is conventional model training. It is not recursive self-improvement, and neither
 would be grid search, random search or repeated retraining.
