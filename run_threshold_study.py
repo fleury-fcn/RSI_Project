@@ -12,6 +12,9 @@ Run from the project root: python run_threshold_study.py
 import json
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
@@ -21,6 +24,7 @@ from src import model_evaluation as me, model_training as mt, pdf_export as pe, 
 from src.data_processing import Task
 
 pd.set_option("display.width", 140)
+pd.set_option("display.max_columns", 20)
 cfg = dd.load_study_config()
 e, out = cfg["experiment"], dd.ensure_output_dirs(cfg, "threshold_study")
 dev = dd.load_development(cfg)
@@ -91,22 +95,39 @@ def write_report(diag, both, decision, fresh, promised, note):
     """Chart and PDF report. `both` holds, per family, the threshold and promised F1 with row folds and with
     device folds; `promised` is the device-fold F1 of the selected model at the chosen threshold."""
     lo, hi = fresh["f1_chosen_ci95"]
-    png = vz.plot_scatter_and_bars(both.promised_f1_row, both.promised_f1_device, ["promised (device CV)", "new devices"],
-                                   [promised, fresh["f1_chosen"]], 1, lo, hi, out["figures"] / "threshold_promises.png",
-                                   ("Best configuration of each family", "Selected model, chosen threshold"),
-                                   ("Promised F1, row folds", "Promised F1, device folds", "F1"))
+    order = both.sort_values("distortion").index
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4), dpi=150)
+    left.hlines(range(len(order)), both.promised_f1_device[order], both.promised_f1_row[order], color="#9aa0a6")
+    left.scatter(both.promised_f1_row[order], range(len(order)), color=vz.CATEGORICAL[1], label="row folds", zorder=3)
+    left.scatter(both.promised_f1_device[order], range(len(order)), color=vz.CATEGORICAL[0], label="device folds", zorder=3)
+    left.set_yticks(range(len(order)), list(order))
+    left.legend(frameon=False, fontsize=8)
+    vz._style(left, "Promised F1 at the chosen threshold", "Out-of-fold F1", "")
+    labels = ["promised\n(device CV, 0.5)", "new devices\n(0.5)", "new devices\n(tuned)"]
+    right.bar(range(3), [promised, fresh["f1_default"], fresh["f1_tuned"]], width=0.6,
+              color=[vz.CATEGORICAL[0], vz.CATEGORICAL[2], "#9aa0a6"])
+    right.errorbar(1, fresh["f1_chosen"], yerr=[[fresh["f1_chosen"] - lo], [hi - fresh["f1_chosen"]]], color=vz.TEXT,
+                   capsize=4)
+    right.set_xticks(range(3), labels)
+    vz._style(right, f"Selected model ({selected['family']}): promised vs confirmed", "", "F1")
+    fig.tight_layout()
+    png = out["figures"] / "threshold_promises.png"
+    fig.savefig(png)
+    plt.close(fig)
+    probability = both.drop(index="svm_rbf", errors="ignore")  # SVM thresholds are decision values, not probabilities
     text = "\n".join([
-        f"Before the repair, out_of_fold_scores ignored the device groups (identical scores: {diag['groups_ignored']}); "
-        f"{diag['overlap']:.0%} of validation rows had their device in training.",
+        f"Out-of-fold scores identical with and without device groups: {diag['groups_ignored']} (True before the "
+        f"repair: the groups were ignored). With the framework's row folds, {diag['overlap']:.0%} of validation rows "
+        f"had their device in training.",
         f"Row folds overstated the promised F1 by {both.distortion.mean():.3f} on average, up to "
-        f"{both.distortion.max():.3f} ({both.distortion.idxmax()}); thresholds moved by up to "
-        f"{(both.threshold_row - both.threshold_device).abs().max():.3f}.",
+        f"{both.distortion.max():.3f} ({both.distortion.idxmax()}); probability thresholds moved by up to "
+        f"{(probability.threshold_row - probability.threshold_device).abs().max():.3f}.",
         f"Selected model ({selected['family']}): tuned threshold {decision['tuned_threshold']:.3f}, mean fold gain "
         f"{decision['mean_gain']:.4f} for a standard error of {decision['se']:.4f} (c = {decision['c']}): "
         f"decision {decision['decision']}, threshold {decision['threshold']}.",
         f"200 new devices: F1 {fresh['f1_default']:.3f} at 0.5 and {fresh['f1_tuned']:.3f} at the tuned threshold "
-        f"(gain 95% interval [{fresh['gain_ci95'][0]:.3f}, {fresh['gain_ci95'][1]:.3f}]); chosen threshold "
-        f"{fresh['f1_chosen']:.3f}, 95% interval [{lo:.3f}, {hi:.3f}].",
+        f"(gain 95% interval [{fresh['gain_ci95'][0]:.3f}, {fresh['gain_ci95'][1]:.3f}]); at the chosen threshold, "
+        f"{fresh['f1_chosen']:.3f}, 95% interval [{lo:.3f}, {hi:.3f}], against {promised:.3f} promised by device CV.",
         f"Interpretation: {note}",
         "Limits: synthetic data, one CV seed, one search seed from SENSOR-001, 200 new devices."])
     pe.write_pdf(out["reports"] / "report.pdf", "SENSOR-002 threshold study report", [pe.Section("Findings", text, [png])])
