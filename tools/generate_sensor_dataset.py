@@ -26,6 +26,10 @@ Modes
                      (same beta, intercept and variances; new device locations, device
                      effects, noise and targets from the fresh seed). Added for SENSOR-002,
                      because the 100 reserved test devices were used once in SENSOR-001.
+  --section NAME     Any of the three files by its configuration section: dataset,
+                     fresh_devices or fresh_devices_2 (a second batch of new devices, same
+                     model, its own seed; added for SENSOR-003, because the first batch was
+                     used once in SENSOR-002).
 
 Usage
 -----
@@ -33,6 +37,7 @@ Usage
   python tools/generate_sensor_dataset.py --write
   python tools/generate_sensor_dataset.py --fresh            # check data/sensor_fresh_devices.csv
   python tools/generate_sensor_dataset.py --fresh --write
+  python tools/generate_sensor_dataset.py --section fresh_devices_2   # check data/sensor_fresh_devices_2.csv
 """
 from __future__ import annotations
 
@@ -116,14 +121,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--write", action="store_true", help="write the dataset file")
     parser.add_argument("--force", action="store_true", help="allow overwriting a non-empty dataset file")
-    parser.add_argument("--fresh", action="store_true", help="the fresh-devices file (section fresh_devices)")
+    parser.add_argument("--fresh", action="store_true", help="the fresh-devices file (same as --section fresh_devices)")
+    parser.add_argument("--section", default="dataset",
+                        help="configuration section of the file: dataset, fresh_devices or fresh_devices_2")
     args = parser.parse_args(argv)
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
     ds = config["dataset"]
-    target = config["fresh_devices"] if args.fresh else ds
+    section = "fresh_devices" if args.fresh else args.section
+    if section not in config:
+        print(f"No section '{section}' in {args.config.name}.", file=sys.stderr)
+        return 2
+    target = config[section]
     dataset_path = (args.config.parent / target["path"]).resolve()
-    generated = build_dataset_bytes(ds, config["fresh_devices"] if args.fresh else None)
+    generated = build_dataset_bytes(ds, None if section == "dataset" else target)
     generated_sha, recorded_sha = sha256(generated), target.get("sha256")
 
     print(f"Python {platform.python_version()} | NumPy {np.__version__} | pandas {pd.__version__} | {platform.platform()}")

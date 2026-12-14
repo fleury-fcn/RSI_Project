@@ -340,17 +340,23 @@ def load_reserved_test(config: dict[str, Any], *, acknowledge_final_evaluation: 
     return _subset(frame, manifest["reserved_test_devices"], config, "reserved_test")
 
 
-def load_fresh_devices(config: dict[str, Any], *, acknowledge_final_evaluation: bool = False) -> DeviceData:
-    """The 200 new devices of SENSOR-002 (same generative model, never seen). For one final confirmation only."""
+def load_fresh_devices(config: dict[str, Any], *, acknowledge_final_evaluation: bool = False,
+                       section: str = "fresh_devices") -> DeviceData:
+    """New devices from the same generative model, never seen. For one final confirmation only.
+
+    section "fresh_devices": the 200 new devices of SENSOR-002; "fresh_devices_2": the 200 new devices of SENSOR-003.
+    """
     if acknowledge_final_evaluation is not True:
-        raise FrameworkError("The fresh devices are for the single confirmation of SENSOR-002. Call "
+        raise FrameworkError(f"The fresh devices ({section}) are for a single confirmation. Call "
                              "load_fresh_devices(config, acknowledge_final_evaluation=True) only once the "
                              "decision is made and frozen.")
-    fresh, ds = config["fresh_devices"], config["dataset"]
+    if section not in config:
+        raise FrameworkError(f"Study configuration has no section '{section}'.")
+    fresh, ds = config[section], config["dataset"]
     path = (Path(config["_path"]).parent / fresh["path"]).resolve()
     if not path.is_file():
         raise FrameworkError(f"Fresh devices not found: {path}. "
-                             "Run `python tools/generate_sensor_dataset.py --fresh --write` to create them.")
+                             f"Run `python tools/generate_sensor_dataset.py --section {section} --write` to create them.")
     digest = sha256_file(path)
     if digest != fresh["sha256"]:
         raise FrameworkError(f"Fresh devices checksum mismatch: file {digest}, configuration {fresh['sha256']}.")

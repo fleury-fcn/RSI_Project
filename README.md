@@ -79,6 +79,43 @@ python tools/deliverables_sensor002.py before   # just before recording
 python tools/deliverables_sensor002.py after    # just after recording -> ../Deliverables_SENSOR-002.zip
 ```
 
+## SENSOR-003 promotion study (continues SENSOR-001)
+
+The framework's adaptive search (`run_search` in `src/optimization.py`) keeps as its incumbent the configuration
+with the highest mean cross-validated F1 seen so far: every new maximum is a promotion, even when the gain is
+smaller than the fold-to-fold noise, and the incumbent's score is the maximum of many noisy scores computed on
+the same 300 devices. SENSOR-003 measures that optimism with a nested estimate (outer folds by device), writes a
+paired promotion rule in `src/optimization.py`, compares no rule, k = 1 and k = 2 standard errors, freezes the
+decision and confirms it once on a second batch of 200 new devices.
+
+Prepared before the recording: `run_promotion_study.py` (helpers only), `data/sensor_fresh_devices_2.csv`
+(200 new devices from the same generative model, seed 20261214, checksum in `configs/sensor_study.json`, read
+only through `device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_2")`),
+the `promotion` section of `configs/sensor_study.json`, and `tools/deliverables_sensor003.py`.
+
+| Studio file | Source |
+|---|---|
+| input 1-6 | SENSOR-001 final outputs 1-6 (from `Deliverables_SENSOR-002`, where they are inputs 1-6) |
+| input 7.py | `src/optimization.py` before the recording |
+| input 8.csv | `data/sensor_fresh_devices_2.csv` |
+| input 9.py | `run_promotion_study.py` as prepared |
+| final output 1.py | `src/optimization.py` after the recording (`promote`) |
+| final output 2.csv | `outputs/promotion_study/promotion_history.csv` |
+| final output 3.json | `outputs/promotion_study/promotion_decision.json` |
+| final output 4.joblib | `outputs/promotion_study/models/model.joblib` |
+| final output 5.png | `outputs/promotion_study/figures/promotion.png` |
+| final output 6.pdf | `outputs/promotion_study/reports/report.pdf` |
+| artifact 1.py | `run_promotion_study.py` as completed |
+
+```bash
+# once, after SENSOR-002 was submitted: keep its changes in a local commit, then update
+git add src/model_evaluation.py run_threshold_study.py
+git commit -m "SENSOR-002: threshold study (recorded task 2)"
+git pull --rebase
+python tools/deliverables_sensor003.py before   # just before recording
+python tools/deliverables_sensor003.py after    # just after recording -> ../../Deliverables_SENSOR-003.zip
+```
+
 ## Scope and RSI status
 The baseline is conventional model training. It is not recursive self-improvement, and neither
 would be grid search, random search or repeated retraining.
