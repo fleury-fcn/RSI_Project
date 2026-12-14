@@ -116,6 +116,42 @@ python tools/deliverables_sensor003.py before   # just before recording
 python tools/deliverables_sensor003.py after    # just after recording -> ../../Deliverables_SENSOR-003.zip
 ```
 
+## SENSOR-004 calibration study (continues SENSOR-002)
+
+The model deployed after SENSOR-002 (logistic regression with balanced class weights, threshold 0.5 kept with a
+noise margin) classifies well, but its probabilities are inflated: summed over the measurements, they announce
+more failures than are observed. SENSOR-004 measures this on device-level out-of-fold probabilities, writes a
+calibration map in `src/error_analysis.py` (sigmoid/Platt or isotonic, fitted on out-of-fold scores), compares
+the options with the threshold kept at 0.5 or carried over through the map, freezes the decision and confirms it
+once on a third batch of 200 new devices.
+
+Prepared before the recording: `run_calibration_study.py` (helpers only), `data/sensor_fresh_devices_3.csv`
+(seed 20261215, checksum in `configs/sensor_study.json`, read only through
+`device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_3")`), the
+`calibration` section of `configs/sensor_study.json`, and `tools/deliverables_sensor004.py`.
+
+| Studio file | Source |
+|---|---|
+| input 1-6 | SENSOR-002 final outputs 1-6 (from `Deliverables_SENSOR-002`) |
+| input 7.py | `src/error_analysis.py` before the recording |
+| input 8.csv | `data/sensor_fresh_devices_3.csv` |
+| input 9.py | `run_calibration_study.py` as prepared |
+| final output 1.py | `src/error_analysis.py` after the recording (`calibration_map`) |
+| final output 2.csv | `outputs/calibration_study/calibration_comparison.csv` |
+| final output 3.json | `outputs/calibration_study/calibration_decision.json` |
+| final output 4.joblib | `outputs/calibration_study/models/model.joblib` |
+| final output 5.png | `outputs/calibration_study/figures/calibration.png` |
+| final output 6.pdf | `outputs/calibration_study/reports/report.pdf` |
+| artifact 1.py | `run_calibration_study.py` as completed |
+
+```bash
+# once SENSOR-003 is packaged (deliverables_sensor003.py after): keep its changes in a local commit
+git add src/optimization.py run_promotion_study.py
+git commit -m "SENSOR-003: promotion study (recorded task 3)"
+python tools/deliverables_sensor004.py before   # just before recording
+python tools/deliverables_sensor004.py after    # just after recording -> ../../Deliverables_SENSOR-004.zip
+```
+
 ## Scope and RSI status
 The baseline is conventional model training. It is not recursive self-improvement, and neither
 would be grid search, random search or repeated retraining.

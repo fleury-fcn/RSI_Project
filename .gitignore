@@ -11,4 +11,5 @@ outputs/quick/
 outputs/sensor_study/
 outputs/threshold_study/
 outputs/promotion_study/
+outputs/calibration_study/
 results/
