@@ -13,6 +13,7 @@ Run from the project root: python run_promotion_study.py
 """
 import hashlib
 import json
+import time
 from pathlib import Path
 
 import matplotlib
@@ -29,6 +30,7 @@ from src import bootstrap as bs, device_data as dd, experiment_tracking as et, m
 from src import optimization as op, pdf_export as pe, visualization as vz
 from src.data_processing import FrameworkError
 
+START = time.perf_counter()
 pd.set_option("display.width", 140)
 pd.set_option("display.max_columns", 20)
 cfg = dd.load_study_config()
@@ -159,6 +161,7 @@ def compare(folds, rules):
     LAST.update(rules=list(rules), history=pd.concat(histories, ignore_index=True))
     table = pd.DataFrame(rows).T.round(4)
     table.index.name = "rule"
+    print(f"{len(rules)} rule(s) compared, {time.perf_counter() - START:.0f} s since the start of this run.")
     return table
 
 
