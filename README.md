@@ -125,17 +125,25 @@ calibration map in `src/error_analysis.py` (sigmoid/Platt or isotonic, fitted on
 the options with the threshold kept at 0.5 or carried over through the map, freezes the decision and confirms it
 once on a third batch of 200 new devices.
 
-Prepared before the recording: `run_calibration_study.py` (helpers only), `data/sensor_fresh_devices_3.csv`
-(seed 20261215, checksum in `configs/sensor_study.json`, read only through
-`device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_3")`), the
-`calibration` section of `configs/sensor_study.json`, and `tools/deliverables_sensor004.py`.
+Re-recording (after review #1): the study itself is written on camera. Prepared before the recording, and nothing
+more: `run_calibration_study.py` with the set-up and generic tools only (data, deployed model, SENSOR-001 device
+folds with the leakage guard, the limits `budget_max`, `flags_min`, `f1_se`, `calibrate`, `ece`, `freeze`,
+`fresh_test`, `write_report`), the `calibration` section of `configs/sensor_study.json`, and
+`data/sensor_fresh_devices_4.csv` (seed 20261221, checksum in the configuration, read only through
+`device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_4")`). The third
+batch was read once during the first recording, so the single confirmation of the re-recording uses this fourth
+batch. Typed during the recording: `calibration_map` in `src/error_analysis.py`, then the out-of-fold scoring, the
+options (deployed, refit without class weights, sigmoid and isotonic maps with the threshold kept or carried over),
+the metrics, the comparison with the flag check against the limits, the choice, the reliability by score range, the
+stability of the carried threshold across folds, and the calls that freeze, confirm once and report.
+`tools/deliverables_sensor004.py before` refuses to run if `calibration_map` or `oof()` already exists.
 
 | Studio file | Source |
 |---|---|
 | input 1-6 | SENSOR-002 final outputs 1-6 (from `Deliverables_SENSOR-002`) |
 | input 7.py | `src/error_analysis.py` before the recording |
-| input 8.csv | `data/sensor_fresh_devices_3.csv` |
-| input 9.py | `run_calibration_study.py` as prepared |
+| input 8.csv | `data/sensor_fresh_devices_4.csv` (fourth batch, re-recording) |
+| input 9.py | `run_calibration_study.py` as prepared (set-up and generic tools only) |
 | final output 1.py | `src/error_analysis.py` after the recording (`calibration_map`) |
 | final output 2.csv | `outputs/calibration_study/calibration_comparison.csv` |
 | final output 3.json | `outputs/calibration_study/calibration_decision.json` |
@@ -145,9 +153,11 @@ Prepared before the recording: `run_calibration_study.py` (helpers only), `data/
 | artifact 1.py | `run_calibration_study.py` as completed |
 
 ```bash
-# once SENSOR-003 is packaged (deliverables_sensor003.py after): keep its changes in a local commit
-git add src/optimization.py run_promotion_study.py
-git commit -m "SENSOR-003: promotion study (recorded task 3)"
+# re-recording: take the prepared SENSOR-004 files from GitHub, keep every earlier local commit
+git fetch origin
+git checkout origin/main -- src/error_analysis.py run_calibration_study.py configs/sensor_study.json \
+    data/sensor_fresh_devices_4.csv tests/test_fresh_devices_4.py tools/deliverables_sensor004.py
+git commit -m "SENSOR-004: prepared files for the re-recording"
 python tools/deliverables_sensor004.py before   # just before recording
 python tools/deliverables_sensor004.py after    # just after recording -> ../../Deliverables_SENSOR-004.zip
 ```

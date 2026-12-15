@@ -6,6 +6,9 @@ missing. It performs no measurement and no repair; that work is done during the 
   python tools/deliverables_sensor004.py before   # BEFORE recording: checks, inputs 1-9, clean outputs
   python tools/deliverables_sensor004.py after    # AFTER recording: artifact 1 and final outputs 1-6, zip
 
+Re-recording: input 8 is the fourth batch of new devices (the third was read once in the first recording), and
+input 9 keeps only the set-up and generic tools; the study is written during the recording.
+
 Inputs 1-6 are the SENSOR-002 final outputs, read from the SENSOR-002 deliverables folder as "final output 1" to
 "final output 6" (default: Deliverables_SENSOR-002 in the folder that contains the Projects folder, e.g.
 ~/Documents; --previous FOLDER to change it). The SENSOR-004 folder is Deliverables_SENSOR-004 next to it
@@ -29,12 +32,12 @@ RESULTS = ROOT / "results" / "sensor_002"          # where the study script read
 STUDY = ROOT / "outputs" / "calibration_study"
 MODULE = ROOT / "src" / "error_analysis.py"
 SCRIPT = ROOT / "run_calibration_study.py"
-BATCH = ROOT / "data" / "sensor_fresh_devices_3.csv"
+BATCH = ROOT / "data" / "sensor_fresh_devices_4.csv"  # re-recording: the third batch was read once
 CHAIN = ["input 1.py", "input 2.csv", "input 3.json", "input 4.joblib", "input 5.png", "input 6.pdf"]
 EXTRA_INPUTS = {
     "input 7.py": MODULE,    # the framework's threshold and decision module, before the recording
-    "input 8.csv": BATCH,    # third batch of 200 new devices, never read before
-    "input 9.py": SCRIPT,    # the study script as prepared before the recording
+    "input 8.csv": BATCH,    # fourth batch of 200 new devices, never read before
+    "input 9.py": SCRIPT,    # the study script as prepared: set-up and generic tools only
 }
 OUTPUTS = {
     "final output 1.py": MODULE,
@@ -75,16 +78,21 @@ def before(previous: Path, dest: Path) -> None:
     if status:
         sys.exit("The project must match the last commit before recording. Fix these first:\n  "
                  + "\n  ".join(status)
-                 + "\nIf these are your SENSOR-003 changes, commit them first (see README, SENSOR-004).")
+                 + "\nIf these are changes from an earlier recording, commit them first (see README, SENSOR-004).")
     if "def calibration_map" in MODULE.read_text():
         sys.exit("src/error_analysis.py already has calibration_map(): it is written during the recording.")
+    if "def oof(" in SCRIPT.read_text():
+        sys.exit("run_calibration_study.py already has oof(): the study is written during the recording.")
     sources = {name: chain_source(previous, name) for name in CHAIN}
 
     from src import device_data as dd
     cfg = dd.load_study_config()
     dd.load_development(cfg)  # checks the dataset checksum and the device partition
-    if hashlib.sha256(BATCH.read_bytes()).hexdigest() != cfg["fresh_devices_3"]["sha256"]:
-        sys.exit("data/sensor_fresh_devices_3.csv does not match the checksum in configs/sensor_study.json.")
+    section = cfg["calibration"]["new_devices_section"]
+    if section != "fresh_devices_4" or (ROOT / "data" / Path(cfg[section]["path"]).name) != BATCH:
+        sys.exit(f"configs/sensor_study.json: calibration.new_devices_section is {section}, expected fresh_devices_4.")
+    if hashlib.sha256(BATCH.read_bytes()).hexdigest() != cfg[section]["sha256"]:
+        sys.exit(f"{BATCH.relative_to(ROOT)} does not match the checksum in configs/sensor_study.json.")
     if json.loads(sources["input 3.json"].read_text()).get("threshold") is None:
         sys.exit(f"{sources['input 3.json']} is not the SENSOR-002 threshold decision.")
     import joblib

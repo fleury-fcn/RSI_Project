@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="allow overwriting a non-empty dataset file")
     parser.add_argument("--fresh", action="store_true", help="the fresh-devices file (same as --section fresh_devices)")
     parser.add_argument("--section", default="dataset",
-                        help="configuration section of the file: dataset, fresh_devices or fresh_devices_2")
+                        help="configuration section of the file: dataset, fresh_devices, fresh_devices_2, fresh_devices_3 or fresh_devices_4")
     args = parser.parse_args(argv)
 
     config = json.loads(args.config.read_text(encoding="utf-8"))

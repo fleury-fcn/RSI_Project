@@ -47,3 +47,5 @@ def error_report(X: pd.DataFrame, y_true: pd.Series, scores: np.ndarray, thresho
         "feature_shift": feature_shift,
         "n_errors": int(error.sum()),
     }
+
+
