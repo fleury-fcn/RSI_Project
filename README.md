@@ -127,15 +127,15 @@ once on a third batch of 200 new devices.
 
 Re-recording (after review #1): the study itself is written on camera. Prepared before the recording, and nothing
 more: `run_calibration_study.py` with the set-up and generic tools only (data, deployed model, SENSOR-001 device
-folds with the leakage guard, the limits `budget_max`, `flags_min`, `f1_se`, `calibrate`, `ece`, `freeze`,
-`fresh_test`, `write_report`), the `calibration` section of `configs/sensor_study.json`, and
+folds with the leakage guard, the limits `budget_max`, `flags_min`, `f1_se`, `calibrate`, `ece`, `metrics`,
+`freeze`, `fresh_test`, `write_report`), the `calibration` section of `configs/sensor_study.json`, and
 `data/sensor_fresh_devices_4.csv` (seed 20261221, checksum in the configuration, read only through
 `device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_4")`). The third
 batch was read once during the first recording, so the single confirmation of the re-recording uses this fourth
 batch. Typed during the recording: `calibration_map` in `src/error_analysis.py`, then the out-of-fold scoring, the
 options (deployed, refit without class weights, sigmoid and isotonic maps with the threshold kept or carried over),
-the metrics, the comparison with the flag check against the limits, the choice, the reliability by score range, the
-stability of the carried threshold across folds, and the calls that freeze, confirm once and report.
+each map cross-fitted on the same device folds, the comparison with the flag check against the limits, the choice,
+the stability of the carried threshold across folds, and the calls that freeze, confirm once and report.
 `tools/deliverables_sensor004.py before` refuses to run if `calibration_map` or `oof()` already exists.
 
 | Studio file | Source |

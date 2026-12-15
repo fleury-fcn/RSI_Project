@@ -5,10 +5,11 @@ logistic regression with balanced class weights selected in SENSOR-001, with the
 SENSOR-002. The client now wants to budget maintenance from its probabilities.
 
 This file only sets up the study and holds generic tools: the data, the deployed model, the SENSOR-001 device folds
-with the leakage guard, the limits, a function that applies a calibration map, the expected calibration error, and
-the functions that write the frozen files, read the new devices once and write the chart and report. The study itself
-(out-of-fold scoring, the options, the metrics, the comparison, the flag check and the choice) is written during the
-recording, at the end of this file, with the calibration map in src/error_analysis.py.
+with the leakage guard, the limits, a function that applies a calibration map, the expected calibration error, the
+measures of one option, and the functions that write the frozen files, read the new devices once and write the chart
+and report. The study itself (out-of-fold scoring, the options with maps cross-fitted on the device folds, the
+comparison with the flag check against the limits, the choice and the stability of the carried threshold) is written
+during the recording, at the end of this file, with the calibration map in src/error_analysis.py.
 
 Run from the project root: python run_calibration_study.py
 """
@@ -65,9 +66,20 @@ def ece(p, labels):
                      for b in range(bins) if (which == b).any()))
 
 
-def freeze(table, method, m, carried):
-    """Write the comparison (CSV), the decision (JSON) and the final model with its map and carried threshold
-    (joblib), before any new device is read. fresh_test only opens the new devices for this decision."""
+def metrics(p, flags, ref, labels=y):
+    """Measures of one option: budget error (summed probabilities against observed failures), Brier score, expected
+    calibration error, F1 of the flags, and share of flags identical to the reference flags `ref`."""
+    return {"budget_error": p.sum() / labels.sum() - 1, "brier": brier_score_loss(labels, p),
+            "ece": ece(p, labels), "f1": f1_score(labels, flags), "same_flags": (flags == ref).mean()}
+
+
+def freeze(table, method, scores):
+    """Fit the chosen map (ea.calibration_map, written during the recording) on the out-of-fold scores of all 300
+    devices, carry the threshold through it, then write the comparison (CSV), the decision (JSON) and the final model
+    with its map and carried threshold (joblib), before any new device is read. fresh_test only opens the new devices
+    for this decision."""
+    m = ea.calibration_map(scores, y, method)
+    carried = float(calibrate(m, [t])[0])
     rows = table.reset_index(names="option")
     records = [{key: bool(v) if isinstance(v, (bool, np.bool_)) else v for key, v in r.items()}
                for r in rows.to_dict(orient="records")]
@@ -84,9 +96,8 @@ def freeze(table, method, m, carried):
     return decision
 
 
-def fresh_test(decision, metrics):
-    """Score the 200 new devices once with the deployed pipeline, raw and calibrated, using `metrics` (written during
-    the recording), with a 95% interval of the budget error from a bootstrap of whole devices. The result is stored:
+def fresh_test(decision):
+    """Score the 200 new devices once with the deployed pipeline, raw and calibrated, with `metrics`, and a 95% interval of the budget error from a bootstrap of whole devices. The result is stored:
     later runs reuse it and never open the new devices again."""
     stored = out["root"] / "fresh_result.json"
     if not stored.is_file():
@@ -114,10 +125,12 @@ def fresh_test(decision, metrics):
     return r
 
 
-def write_report(table, decision, fresh, raw, cal):
-    """Chart and PDF report: reliability of the probabilities before and after the chosen map (300 devices,
-    cross-fitted), then predicted against observed failures on the new devices."""
-    raw, cal = np.asarray(raw, dtype=float), np.asarray(cal, dtype=float)
+def write_report(table, decision, fresh, options):
+    """Chart and PDF report: reliability by score range of the deployed probabilities and of the chosen map with the
+    carried threshold (300 devices, cross-fitted; `options` maps each option name to its probabilities and threshold),
+    then predicted against observed failures on the new devices."""
+    raw = np.asarray(options["deployed"][0], dtype=float)
+    cal = np.asarray(options[decision["method"] + ", carried"][0], dtype=float)
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4), dpi=150)
     for values, label, color in ((raw, "deployed", vz.CATEGORICAL[1]), (cal, decision["method"], vz.CATEGORICAL[0])):
         bins = pd.qcut(values, 10, labels=False, duplicates="drop")
