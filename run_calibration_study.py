@@ -5,10 +5,10 @@ logistic regression with balanced class weights selected in SENSOR-001, with the
 SENSOR-002. The client now wants to budget maintenance from its probabilities.
 
 This file only sets up the study and holds generic tools: the data, the deployed model, the SENSOR-001 device folds
-with the leakage guard, the limits, a function that applies a calibration map, the expected calibration error, the
-measures of one option, and the functions that write the frozen files, read the new devices once and write the chart
-and report. The study itself (out-of-fold scoring, the options with maps cross-fitted on the device folds, the
-comparison with the flag check against the limits, the choice and the stability of the carried threshold) is written
+with the leakage guard, the limits, a function that applies a calibration map, the cross-fitting of a map on the
+device folds, the expected calibration error, the measures of one option, and the functions that write the frozen files, read the new devices once and write the chart
+and report. The study itself (out-of-fold scoring, the six options, the comparison with the flag check against the
+limits, the choice and the stability of the carried threshold) is written
 during the recording, at the end of this file, with the calibration map in src/error_analysis.py.
 
 Run from the project root: python run_calibration_study.py
@@ -56,6 +56,18 @@ def calibrate(m, s):
     if isinstance(m, IsotonicRegression):
         return m.predict(s)
     return m.predict_proba(np.log(s / (1 - s)).reshape(-1, 1))[:, 1]
+
+
+def cross_fit(scores, method):
+    """Cross-fit a map (ea.calibration_map, written during the recording) on the device folds: for each fold, fit
+    the map on the four other folds and apply it to this fold, so no score is corrected by a map that saw it. The
+    threshold t goes through the same fold's map. Returns the calibrated probabilities and, for each measurement,
+    the carried threshold of its fold."""
+    p, carried = np.zeros(len(y)), np.zeros(len(y))
+    for tr, te in splits:
+        m = ea.calibration_map(scores[tr], y[tr], method)
+        p[te], carried[te] = calibrate(m, scores[te]), calibrate(m, [t])[0]
+    return p, carried
 
 
 def ece(p, labels):
