@@ -5,11 +5,12 @@ logistic regression with balanced class weights selected in SENSOR-001, with the
 SENSOR-002. It is now rolled out to a second site whose devices run a newer firmware. The first 200 devices have sent
 their measurements; their failures are not known yet. Should the deployed model be kept, or retrained?
 
-This file only sets up the study and holds generic tools: the data, the device folds, the deployed model, the
-measurements of the new site WITHOUT their labels, the limits, a per-feature test on rows, a table runner (compare)
-that applies a given drift check to two pairs with row folds and with device folds, the alert rates at the deployed
-threshold, and the functions that freeze the decision, read the labels of the new site once and write the chart and
-report. The study itself is written during the recording: drift_check, feature_drift and reliance in
+This file only sets up the study and holds generic tools: the data, the device folds, the deployed model and its
+configuration refitted on each device fold, the measurements of the new site WITHOUT their labels, the limits, the
+drift of each feature between device means (moves), a per-feature test on rows, a table runner (compare) that
+stacks two groups of rows and applies a given drift check with row folds and with device folds, the alert rates at
+the deployed threshold, and the functions that freeze the decision, read the labels of the new site once and write
+the chart and report. The study itself is written during the recording: drift_check and reliance in
 src/model_evaluation.py; the no-drift control, the reliance weighting, the retrain rule and the frozen decision at the
 end of this file.
 
@@ -45,6 +46,7 @@ previous = Path("results/sensor_002")
 deployed = joblib.load(previous / "model.joblib")              # SENSOR-002 final output 4: pipeline, config, threshold
 t = float(deployed["threshold"])                               # the deployed decision threshold
 detector, limits = d["detector"], d["limits"]                  # drift detector settings and the limits of the rule
+fold_models = [(mt.build_pipeline(deployed["config"], seed).fit(X.iloc[tr], y.iloc[tr]), te) for tr, te in folds]
 site = cfg[d["new_site_section"]]
 
 
@@ -64,6 +66,17 @@ def site_measurements():
 new = site_measurements()
 
 
+def feature_drift(X_old, X_new, groups_old, groups_new):
+    """Shift of each feature between device means (one device = one unit), in pooled standard deviations; drifted
+    when the shift is beyond two standard errors (sqrt(1/n_old + 1/n_new) devices)."""
+    old, now = X_old.groupby(groups_old.values).mean(), X_new.groupby(groups_new.values).mean()
+    shift = (now.mean() - old.mean()) / np.sqrt((old.var() + now.var()) / 2)
+    return pd.DataFrame({"drift": shift, "drifted": shift.abs() > 2 * np.sqrt(1 / len(old) + 1 / len(now))})
+
+
+moves = feature_drift(X, new.X, g, new.groups)                  # first site against second site, by feature
+
+
 def show(table):
     """Print a table, rounded, and return it unchanged."""
     print(table.round(3), "\n")
@@ -77,15 +90,18 @@ def ks_flags(a, b):
 
 def compare(half, check):
     """Apply a drift check to two pairs, each with row folds and with device folds: the no-drift control (the two
-    halves of the development devices given by `half`) and the first site against the second site. Adds the number of
-    features that the per-feature tests flag. Returns the table and its two device-fold rows (control, second site)."""
+    halves of the development devices given by `half`) and the first site against the second site. For each pair the
+    rows are stacked and labelled side = 0 (first group) or 1 (second group). Adds the number of features that the
+    per-feature tests flag. Returns the table and its two device-fold rows (control, second site)."""
     pairs = {"control": (X[half], X[~half], g[half], g[~half]), "site 2": (X, new.X, g, new.groups)}
     rows = []
     for name, (a, b, ga, gb) in pairs.items():
+        both = pd.concat([a, b], ignore_index=True)
+        side = pd.Series([0] * len(a) + [1] * len(b))
         groups = pd.concat([ga, gb]).reset_index(drop=True)
         for kind in ("row", "device"):
-            rows.append({"pair": name, "folds": kind, "tests_flagged": ks_flags(a, b),
-                         **check(a, b, groups if kind == "device" else None, detector, k, seed)})
+            auc, se = check(both, side, groups if kind == "device" else None, detector, k, seed)
+            rows.append({"pair": name, "folds": kind, "tests_flagged": ks_flags(a, b), "auc": auc, "se": se})
     signals = show(pd.DataFrame(rows))
     return signals, signals.iloc[1], signals.iloc[3]
 
