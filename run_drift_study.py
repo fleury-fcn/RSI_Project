@@ -5,12 +5,13 @@ logistic regression with balanced class weights selected in SENSOR-001, with the
 SENSOR-002. It is now rolled out to a second site whose devices run a newer firmware. The first 200 devices have sent
 their measurements; their failures are not known yet. Should the deployed model be kept, or retrained?
 
-This file only sets up the study and holds generic tools: the data, the deployed model, the measurements of the new
-site WITHOUT their labels, the limits, a per-feature test on rows, the alert rates at the deployed threshold, and the
-functions that freeze the decision, read the labels of the new site once and write the chart and report. The study
-itself (the drift check with its no-drift control, the per-feature drift, the model's reliance on each feature, the
-weighting and the retrain rule) is written during the recording: drift_check, feature_drift and reliance in
-src/model_evaluation.py, the study at the end of this file.
+This file only sets up the study and holds generic tools: the data, the device folds, the deployed model, the
+measurements of the new site WITHOUT their labels, the limits, a per-feature test on rows, a table runner (compare)
+that applies a given drift check to two pairs with row folds and with device folds, the alert rates at the deployed
+threshold, and the functions that freeze the decision, read the labels of the new site once and write the chart and
+report. The study itself is written during the recording: drift_check, feature_drift and reliance in
+src/model_evaluation.py; the no-drift control, the reliance weighting, the retrain rule and the frozen decision at the
+end of this file.
 
 Run from the project root: python run_drift_study.py
 """
@@ -39,6 +40,7 @@ e, d, out = cfg["experiment"], cfg["drift"], dd.ensure_output_dirs(cfg, "drift_s
 dev = dd.load_development(cfg)
 X, y, g = dev.X, dev.y, dev.groups                             # the 300 development devices (first site)
 k, seed = e["cv_folds"], e["cv_seed"]                          # the SENSOR-001 device folds
+folds = me.checked_splits(Task("deployed", "target", X, y, "development", g), k, seed)  # with the SENSOR-002 guard
 previous = Path("results/sensor_002")
 deployed = joblib.load(previous / "model.joblib")              # SENSOR-002 final output 4: pipeline, config, threshold
 t = float(deployed["threshold"])                               # the deployed decision threshold
@@ -73,11 +75,25 @@ def ks_flags(a, b):
     return int(sum(ks_2samp(a[c], b[c]).pvalue < d["test_alpha"] for c in a.columns))
 
 
+def compare(half, check):
+    """Apply a drift check to two pairs, each with row folds and with device folds: the no-drift control (the two
+    halves of the development devices given by `half`) and the first site against the second site. Adds the number of
+    features that the per-feature tests flag. Returns the table and its two device-fold rows (control, second site)."""
+    pairs = {"control": (X[half], X[~half], g[half], g[~half]), "site 2": (X, new.X, g, new.groups)}
+    rows = []
+    for name, (a, b, ga, gb) in pairs.items():
+        groups = pd.concat([ga, gb]).reset_index(drop=True)
+        for kind in ("row", "device"):
+            rows.append({"pair": name, "folds": kind, "tests_flagged": ks_flags(a, b),
+                         **check(a, b, groups if kind == "device" else None, detector, k, seed)})
+    signals = show(pd.DataFrame(rows))
+    return signals, signals.iloc[1], signals.iloc[3]
+
+
 def alert_rates(new_site):
     """Share of measurements flagged at the deployed threshold: first site (out-of-fold on the device folds, so each
     device is scored by a model that never saw it) and second site (deployed pipeline), with the standard error of the
     difference from a bootstrap of whole devices on each side. No label of the second site is used."""
-    folds = me.checked_splits(Task("alerts", "target", X, y, "alerts", g), k, seed)
     old = cross_val_predict(mt.build_pipeline(deployed["config"], seed), X, y, cv=folds,
                             method="predict_proba")[:, 1] >= t
     now = deployed["pipeline"].predict_proba(new_site.X)[:, 1] >= t
@@ -154,7 +170,8 @@ def write_report(signals, table, rates, decision, check):
     vz._style(left, "Drift by feature and the model's reliance on it", "", "")
     lo, hi = check["f1_ci95"]
     values = [rates["old"], rates["new"], check["reference_f1"], check["f1"]]
-    right.bar(range(4), values, width=0.6, color=[vz.CATEGORICAL[0], vz.CATEGORICAL[1], "#9aa0a6", vz.CATEGORICAL[1]])
+    right.bar(range(4), values, width=0.6,
+              color=[vz.CATEGORICAL[0], vz.CATEGORICAL[1], "#9aa0a6", vz.CATEGORICAL[1]])
     right.errorbar([1, 3], [rates["new"], check["f1"]], color=vz.TEXT, capsize=4, fmt="none",
                    yerr=[[2 * rates["se"], check["f1"] - lo], [2 * rates["se"], hi - check["f1"]]])
     right.set_xticks(range(4), ["alert rate\nfirst site", "alert rate\nsecond site", "F1\nSENSOR-002",
