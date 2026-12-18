@@ -161,7 +161,7 @@ def after(dest: Path) -> None:
         if path not in changed:
             sys.exit(f"{path} is unchanged: the work done during the recording is missing.")
     if not json.loads((STUDY / "drift_decision.json").read_text()).get("labels_read"):
-        sys.exit("The label check has not run: run the study to the end (write_report) first.")
+        sys.exit("The label check has not run: run the study to the end (finish) first.")
     missing = [n for n in [*CHAIN, *EXTRA_INPUTS, *SRC_NAMES] if not (dest / n).is_file()]
     missing += [n for n, p in OUTPUTS.items() if not p.is_file()]
     if missing:

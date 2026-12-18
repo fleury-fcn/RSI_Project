@@ -10,9 +10,9 @@ configuration refitted on each device fold, the measurements of the new site WIT
 drift of each feature between device means (moves), a per-feature test on rows, a table runner (compare) that
 stacks two groups of rows and applies a given drift check with row folds and with device folds, the alert rates at
 the deployed threshold, and the functions that freeze the decision, read the labels of the new site once and write
-the chart and report. The study itself is written during the recording: drift_check and reliance in
-src/model_evaluation.py; the no-drift control, the reliance weighting, the retrain rule and the frozen decision at the
-end of this file.
+the chart and report, the retrain rule with the configured limits (decide) and the end of the study (finish). The
+study itself is written during the recording: drift_check and reliance in src/model_evaluation.py; the no-drift
+control, the reliance weighting, the alert rates, the decision and the call of finish at the end of this file.
 
 Run from the project root: python run_drift_study.py
 """
@@ -217,6 +217,29 @@ def write_report(signals, table, rates, decision, check):
     pe.write_pdf(out["reports"] / "report.pdf", "SENSOR-005 drift study report",
                  [pe.Section("Findings", text, [png])])
     print("Chart and report written.")
+
+
+def decide(control, second, table, rates):
+    """The retrain rule, with the limits of configs/sensor_study.json. alarm: the control stays within se_multiplier
+    standard errors of 0.5 (so the check is fair), and the second site reaches auc_min with its lower bound (mean -
+    se_multiplier SE) above 0.5. relevant: the drifted features carry at least reliance_min of the model's reliance.
+    moved: the alert rate moves by more than se_multiplier standard errors. Retrain if (alarm and relevant) or moved;
+    keep otherwise. No label of the second site is used."""
+    m = limits["se_multiplier"]
+    alarm = bool(abs(control.auc - 0.5) <= m * control.se and second.auc >= limits["auc_min"]
+                 and second.auc - m * second.se > 0.5)
+    relevant = bool(table.reliance[table.drifted].sum() >= limits["reliance_min"])
+    moved = bool(abs(rates["new"] - rates["old"]) > m * rates["se"])
+    decision = "retrain" if (alarm and relevant) or moved else "keep"
+    print(f"Rule: alarm {alarm}, relevant {relevant}, moved {moved}. Decision: {decision}.")
+    return decision
+
+
+def finish(signals, table, rates, decision):
+    """End of the study, in this order: freeze the decision (drift table and decision file) before any label of the
+    second site is read, then read the labels once (label_check), then write the chart and the report."""
+    frozen = freeze(signals, table, rates, decision)
+    write_report(signals, table, rates, frozen, label_check(frozen))
 
 
 # --------------------------------------------------------------------------- #
