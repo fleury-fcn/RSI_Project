@@ -20,9 +20,10 @@ promote() rule, the study configuration, the development data and the 200 new de
 expects, the SENSOR-001 results it reads, and requirements.txt. Run it from inside that folder:
   pip install -r requirements.txt && python run_promotion_study.py
 
-Inputs 1-6 are the SENSOR-001 final outputs. They are read from the SENSOR-002 deliverables folder, where they
-already are as "input 1" to "input 6" (default: Deliverables_SENSOR-002 in the folder that contains the Projects
-folder, e.g. ~/Documents). A folder with the SENSOR-001 names ("final output 1" ...) also works: --previous FOLDER.
+Inputs 1-6 are the SENSOR-001 final outputs. They are looked for in --previous (default: Deliverables_SENSOR-002 in
+the folder that contains the Projects folder, e.g. ~/Documents), then in the deliverables folders and zips of
+SENSOR-002, SENSOR-001 and earlier SENSOR-003 takes, then in Deliverables*.zip in Downloads. A source is used only
+if it holds all six ("input N" or "final output N") and its inputs 2 and 3 are the SENSOR-001 results.
 The SENSOR-003 folder is Deliverables_SENSOR-003 next to it (--dest FOLDER to change it); the zip goes next to it.
 'before' moves the folder of an earlier take aside (Deliverables_SENSOR-003_take4, ...), so no file of an earlier
 take is mixed with this one.
@@ -30,7 +31,6 @@ take is mixed with this one.
 from __future__ import annotations
 
 import argparse
-import filecmp
 import hashlib
 import json
 import shutil
@@ -112,12 +112,75 @@ def show(dest: Path, names: list[str]) -> None:
         print(f"  {name:<22} {path.stat().st_size:>9,} bytes  sha256 {sha12(path.read_bytes())}")
 
 
-def chain_source(previous: Path, name: str) -> Path:
-    """SENSOR-001 final output N, found as "input N" (SENSOR-002 folder) or "final output N" (SENSOR-001 folder)."""
-    for candidate in (previous / name, previous / name.replace("input", "final output")):
-        if candidate.is_file():
-            return candidate
-    sys.exit(f"Missing in {previous}: {name} (or {name.replace('input', 'final output')}).")
+def chain_candidates(previous: Path) -> list[Path]:
+    """Where inputs 1-6 (the SENSOR-001 final outputs) can be: --previous, then the deliverables folders and zips of
+    SENSOR-002, SENSOR-001 and earlier SENSOR-003 takes under Documents, then Deliverables zips in Downloads."""
+    docs, downloads = ROOT.parent.parent, Path.home() / "Downloads"
+    hits: list[Path] = [previous]
+    for task in ("SENSOR-002", "SENSOR-001", "SENSOR-003"):
+        for depth in ("", "*/", "*/*/"):
+            hits += sorted(docs.glob(f"{depth}Deliverables_{task}*"))
+            hits += sorted(downloads.glob(f"{depth}Deliverables_{task}*"))
+    hits += sorted(downloads.glob("Deliverables*.zip"), key=lambda z: z.stat().st_mtime, reverse=True)
+    seen, out = set(), []
+    for h in hits:
+        if h.resolve() not in seen and (h.is_dir() or (h.is_file() and h.suffix == ".zip")):
+            seen.add(h.resolve())
+            out.append(h)
+    return out
+
+
+def read_chain(source: Path) -> dict[str, bytes] | str:
+    """Inputs 1-6 from one folder or zip ("input N" or "final output N"), or the reason they cannot be used."""
+    files: dict[str, bytes] = {}
+    if source.is_dir():
+        for name in CHAIN:
+            for cand in (source / name, source / name.replace("input", "final output")):
+                if cand.is_file():
+                    files[name] = cand.read_bytes()
+                    break
+    else:
+        try:
+            with zipfile.ZipFile(source) as zf:
+                by_base = {}
+                for member in zf.namelist():
+                    by_base.setdefault(member.rsplit("/", 1)[-1], member)
+                for name in CHAIN:
+                    for cand in (name, name.replace("input", "final output")):
+                        if cand in by_base:
+                            files[name] = zf.read(by_base[cand])
+                            break
+        except (OSError, zipfile.BadZipFile):
+            return "not a readable zip"
+    missing = [n for n in CHAIN if n not in files]
+    if missing:
+        return "no " + ", ".join(missing)
+    try:
+        config = json.loads(files["input 3.json"])
+    except ValueError:
+        return "input 3.json is not JSON"
+    if "selected" not in config or "candidate_pool_size" not in config:
+        return "input 3.json is not the SENSOR-001 selected configuration"
+    if not files["input 2.csv"].startswith(b"task,pool_index,config_id"):
+        return "input 2.csv is not the SENSOR-001 comparison"
+    for name, target in (("input 2.csv", "comparison.csv"), ("input 3.json", "selected_config.json")):
+        if (RESULTS / target).is_file() and (RESULTS / target).read_bytes() != files[name]:
+            return f"{name} differs from results/sensor_001/{target}"
+    return files
+
+
+def find_chain(previous: Path) -> tuple[dict[str, bytes], Path]:
+    """Inputs 1-6 from the first folder or zip that holds all six and matches SENSOR-001."""
+    rejected = []
+    for source in chain_candidates(previous):
+        found = read_chain(source)
+        if isinstance(found, dict):
+            return found, source
+        rejected.append(f"{source}: {found}")
+    sys.exit("Inputs 1-6 (the SENSOR-001 final outputs) were not found.\n  "
+             + ("\n  ".join(rejected) if rejected else f"{previous}: folder missing")
+             + "\nFix: in Studio, open the SENSOR-002 task (or SENSOR-003), download Deliverables.zip into "
+               "Downloads, then run 'before' again. Or give the folder: --previous FOLDER.")
 
 
 def set_aside(dest: Path) -> None:
@@ -154,21 +217,17 @@ def before(previous: Path, dest: Path) -> None:
     if stored.is_file() and json.loads(stored.read_text()).get("section") == section:
         sys.exit(f"The new devices of {section} were already read (outputs/promotion_study/fresh_result.json): "
                  "they can no longer be the single confirmation. Tell me before recording.")
-    sources = {name: chain_source(previous, name) for name in CHAIN}
+    chain, chain_from = find_chain(previous)
 
     from src import device_data as dd
     dd.load_development(cfg)  # checks the dataset checksum and the device partition
     batch = batch_path(cfg)
     if not batch.is_file() or hashlib.sha256(batch.read_bytes()).hexdigest() != cfg[section]["sha256"]:
         sys.exit(f"{batch.name} is missing or does not match the checksum in configs/sensor_study.json.")
-    if json.loads(sources["input 3.json"].read_text()).get("selected") is None:
-        sys.exit(f"{sources['input 3.json']} is not the SENSOR-001 selected configuration.")
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     for name, target in (("input 2.csv", "comparison.csv"), ("input 3.json", "selected_config.json")):
-        if (RESULTS / target).is_file() and not filecmp.cmp(sources[name], RESULTS / target, shallow=False):
-            sys.exit(f"results/sensor_001/{target} differs from {sources[name]}. Check which one is SENSOR-001.")
-        shutil.copyfile(sources[name], RESULTS / target)
+        (RESULTS / target).write_bytes(chain[name])
     for folder in (STUDY, CACHE):
         if folder.exists():
             shutil.rmtree(folder)
@@ -176,10 +235,11 @@ def before(previous: Path, dest: Path) -> None:
 
     set_aside(dest)
     dest.mkdir(parents=True, exist_ok=True)
-    for name, source in sources.items():
-        shutil.copyfile(source, dest / name)
+    for name, content in chain.items():
+        (dest / name).write_bytes(content)
     for name, source in extra_inputs(cfg).items():
         shutil.copyfile(source, dest / name)
+    print(f"Inputs 1-6 (SENSOR-001 final outputs) taken from {chain_from}.")
     print(f"SENSOR-001 results in {RESULTS.relative_to(ROOT)} checked for the study script.")
     print(f"New devices for the single confirmation: {section} ({batch.name}), checksum OK, never read.")
     print(f"Inputs written to {dest}:")
@@ -193,7 +253,8 @@ def input_source(name: str, previous: Path, cfg: dict) -> tuple[bytes, str]:
     if name == "input 3.json" and (RESULTS / "selected_config.json").is_file():
         return (RESULTS / "selected_config.json").read_bytes(), "results/sensor_001/selected_config.json"
     if name in CHAIN:
-        return chain_source(previous, name).read_bytes(), str(chain_source(previous, name))
+        chain, chain_from = find_chain(previous)
+        return chain[name], str(chain_from)
     if name == "input 8.csv":
         return batch_path(cfg).read_bytes(), batch_path(cfg).relative_to(ROOT).as_posix()
     rel = extra_inputs(cfg)[name].relative_to(ROOT).as_posix()  # inputs 7 and 9: as committed before recording
