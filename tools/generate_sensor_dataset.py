@@ -27,7 +27,7 @@ Modes
                      effects, noise and targets from the fresh seed). Added for SENSOR-002,
                      because the 100 reserved test devices were used once in SENSOR-001.
   --section NAME     Any file by its configuration section: dataset, fresh_devices,
-                     fresh_devices_2 to fresh_devices_4 (further batches of new devices, same
+                     fresh_devices_2 to fresh_devices_5 (further batches of new devices, same
                      model, each with its own seed), or site_2 (SENSOR-005: 200 devices of a
                      second site whose firmware adds constant offsets to some recorded
                      channels; see build_fresh_frame).
@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="allow overwriting a non-empty dataset file")
     parser.add_argument("--fresh", action="store_true", help="the fresh-devices file (same as --section fresh_devices)")
     parser.add_argument("--section", default="dataset",
-                        help="configuration section of the file: dataset, fresh_devices, fresh_devices_2 to fresh_devices_4, or site_2")
+                        help="configuration section of the file: dataset, fresh_devices, fresh_devices_2 to fresh_devices_5, or site_2")
     args = parser.parse_args(argv)
 
     config = json.loads(args.config.read_text(encoding="utf-8"))

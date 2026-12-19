@@ -86,34 +86,49 @@ with the highest mean cross-validated F1 seen so far: every new maximum is a pro
 smaller than the fold-to-fold noise, and the incumbent's score is the maximum of many noisy scores computed on
 the same 300 devices. SENSOR-003 measures that optimism with a nested estimate (outer folds by device), writes a
 paired promotion rule in `src/optimization.py`, compares no rule, k = 1 and k = 2 standard errors, freezes the
-decision and confirms it once on a second batch of 200 new devices.
+decision and confirms it once on a batch of 200 new devices.
 
-Prepared before the recording: `run_promotion_study.py` (helpers only), `data/sensor_fresh_devices_2.csv`
-(200 new devices from the same generative model, seed 20261214, checksum in `configs/sensor_study.json`, read
-only through `device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_2")`),
-the `promotion` section of `configs/sensor_study.json`, and `tools/deliverables_sensor003.py`.
+Re-recording (v12, after the audit of Dec 18): the study itself is written on camera. Prepared before the
+recording, and nothing more: `run_promotion_study.py` with the set-up and generic tools only (data, the 60
+configurations, device folds with the leakage guard, `fold_scores` (the framework's cross-validation, per fold,
+cached) and `scores_on`, `check` against SENSOR-001, `search` (one call of `run_search` on given fold scores),
+`current_rule` (the loop's current promotion rule, best_so_far), `outer_f1` (fit one configuration on some devices,
+score it on others), `by_group` and `show` (tables), `freeze`, `fresh_test`, `write_report`), the `promotion` section
+of `configs/sensor_study.json`, and `data/sensor_fresh_devices_5.csv` (seed 20261219, checksum in the configuration,
+read only through `device_data.load_fresh_devices(..., acknowledge_final_evaluation=True, section="fresh_devices_5")`).
+The second batch was read during the earlier SENSOR-003 recordings, so the single confirmation of the re-recording
+uses this fifth batch. Typed during the recording (30 short lines): the checked fold scores, `nested` (the nested
+estimate, outer folds by device), `compare` (the rules side by side: promotions, promise, nested F1, optimism and the
+paired nested gain over the reference rule with its standard error), the current rule measured first, `promote` in
+`src/optimization.py` (k = 0 gives the same promotions as the current rule), the comparison of k = 0, 1 and 2, the
+decision rule (the smallest k whose gain is above two standard errors), and the calls that freeze, confirm once and
+report. `tools/deliverables_sensor003.py before` refuses to run if `promote` or the study already exist.
 
 | Studio file | Source |
 |---|---|
 | input 1-6 | SENSOR-001 final outputs 1-6 (from `Deliverables_SENSOR-002`, where they are inputs 1-6) |
 | input 7.py | `src/optimization.py` before the recording |
-| input 8.csv | `data/sensor_fresh_devices_2.csv` |
-| input 9.py | `run_promotion_study.py` as prepared |
-| final output 1.py | `src/optimization.py` after the recording (`promote`) |
+| input 8.csv | `data/sensor_fresh_devices_5.csv` (fifth batch, re-recording) |
+| input 9.py | `run_promotion_study.py` as prepared (set-up and generic tools only) |
+| final output 1/ | runnable project after the recording (`python run_promotion_study.py` inside it; `src/optimization.py` with `promote`) |
 | final output 2.csv | `outputs/promotion_study/promotion_history.csv` |
 | final output 3.json | `outputs/promotion_study/promotion_decision.json` |
 | final output 4.joblib | `outputs/promotion_study/models/model.joblib` |
 | final output 5.png | `outputs/promotion_study/figures/promotion.png` |
 | final output 6.pdf | `outputs/promotion_study/reports/report.pdf` |
-| artifact 1.py | `run_promotion_study.py` as completed |
 
 ```bash
-# once, after SENSOR-002 was submitted: keep its changes in a local commit, then update
-git add src/model_evaluation.py run_threshold_study.py
-git commit -m "SENSOR-002: threshold study (recorded task 2)"
-git pull --rebase
+# re-recording: prepared files from SENSOR-003_v12_files.zip, the search module as before the recording
+unzip -o ~/Downloads/SENSOR-003_v12_files.zip -d .
+git checkout origin/main -- src/optimization.py
+git add -A run_promotion_study.py src/optimization.py configs/sensor_study.json data/sensor_fresh_devices_5.csv \
+    tests/test_fresh_devices_5.py tools/deliverables_sensor003.py tools/generate_sensor_dataset.py README.md
+git commit -m "SENSOR-003 v12: prepared files, 30 lines typed on camera"
+python tools/generate_sensor_dataset.py --section fresh_devices_5   # CHECK OK
+python -m pytest -q tests/test_fresh_devices_5.py                 # 3 passed
 python tools/deliverables_sensor003.py before   # just before recording
 python tools/deliverables_sensor003.py after    # just after recording -> ../../Deliverables_SENSOR-003.zip
+python tools/deliverables_sensor003.py verify   # reruns final output 1 from a fresh extraction of the zip
 ```
 
 ## SENSOR-004 calibration study (continues SENSOR-002)
