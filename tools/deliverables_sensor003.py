@@ -147,7 +147,7 @@ def before(previous: Path, dest: Path) -> None:
     typed = [m for m in STUDY_MARKERS if m in SCRIPT.read_text()]
     if typed:
         sys.exit(f"run_promotion_study.py already contains {', '.join(typed)}: the study is written during the "
-                 "recording. Restore the prepared script from SENSOR-003_v12_files.zip.")
+                 "recording. Restore it with: git checkout origin/main -- run_promotion_study.py")
     cfg = study_config()
     section = batch_section(cfg)
     stored = STUDY / "fresh_result.json"

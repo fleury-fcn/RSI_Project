@@ -118,11 +118,11 @@ report. `tools/deliverables_sensor003.py before` refuses to run if `promote` or 
 | final output 6.pdf | `outputs/promotion_study/reports/report.pdf` |
 
 ```bash
-# re-recording: prepared files from SENSOR-003_v12_files.zip, the search module as before the recording
-unzip -o ~/Downloads/SENSOR-003_v12_files.zip -d .
-git checkout origin/main -- src/optimization.py
-git add -A run_promotion_study.py src/optimization.py configs/sensor_study.json data/sensor_fresh_devices_5.csv \
-    tests/test_fresh_devices_5.py tools/deliverables_sensor003.py tools/generate_sensor_dataset.py README.md
+# re-recording: take the prepared SENSOR-003 v12 files from GitHub (the search module as before the recording)
+git fetch origin
+git checkout origin/main -- src/optimization.py run_promotion_study.py configs/sensor_study.json \
+    data/sensor_fresh_devices_5.csv tests/test_fresh_devices_5.py tools/deliverables_sensor003.py \
+    tools/generate_sensor_dataset.py README.md
 git commit -m "SENSOR-003 v12: prepared files, 30 lines typed on camera"
 python tools/generate_sensor_dataset.py --section fresh_devices_5   # CHECK OK
 python -m pytest -q tests/test_fresh_devices_5.py                 # 3 passed
